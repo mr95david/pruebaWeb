@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Visor 3D de Mapas</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #11161d; color: #f1f5f9;
+      font-family: system-ui, -apple-system, sans-serif;
+      touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    #app { width: 100%; height: 100%; display: block; }
+
+    /* Barra superior */
+    .toolbar {
+      position: fixed; top: 10px; left: 10px; right: 10px;
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      z-index: 10; pointer-events: none;
+    }
+    .toolbar > * { pointer-events: auto; }
+    select, button, label.btn {
+      background: rgba(15, 23, 42, 0.85); color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 8px; padding: 8px 11px; font-size: 13px;
+      backdrop-filter: blur(6px); cursor: pointer;
+    }
+    button.active { background: #2563eb; border-color: #60a5fa; }
+    input[type="file"] { display: none; }
+
+    /* Control de tamaño de punto */
+    #point-controls {
+      display: none; align-items: center; gap: 6px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 8px; padding: 6px 10px; font-size: 12px;
+    }
+    #point-size { width: 80px; }
+
+    /* Estado de carga / errores */
+    #status {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      background: rgba(15, 23, 42, 0.92); padding: 14px 20px; border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.3); font-size: 14px;
+      text-align: center; max-width: 85vw; z-index: 20;
+    }
+    #status.hidden { display: none; }
+
+    /* Ayuda inferior */
+    #hint {
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.72); padding: 6px 12px; border-radius: 20px;
+      font-size: 12px; color: #cbd5e1; white-space: nowrap; pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Joystick virtual (modo caminar) */
+    #walk-ui { display: none; }
+    #walk-ui.visible { display: block; }
+    #joystick-zone {
+      position: fixed; bottom: 48px; left: 24px;
+      width: 116px; height: 116px; border-radius: 50%;
+      background: rgba(15, 23, 42, 0.45);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      z-index: 15; touch-action: none;
+    }
+    #joystick-knob {
+      position: absolute; top: 50%; left: 50%;
+      width: 46px; height: 46px; margin: -23px 0 0 -23px;
+      border-radius: 50%; background: rgba(59, 130, 246, 0.85);
+      border: 2px solid #fff; pointer-events: none;
+    }
+    .height-btns {
+      position: fixed; bottom: 56px; right: 24px;
+      display: flex; flex-direction: column; gap: 10px; z-index: 15;
+    }
+    .height-btns button {
+      width: 48px; height: 48px; border-radius: 50%; font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="app"></canvas>
+
+  <div class="toolbar">
+    <select id="preset-select" title="Elegir mapa">
+      <option value="zaghetto">Nube real: Zaghetto (PCD)</option>
+      <option value="sponza">Interior real: Sponza (glTF)</option>
+    </select>
+    <button id="mode-btn">Modo: Órbita</button>
+    <button id="reset-btn">Centrar</button>
+    <label class="btn">
+      Abrir archivo
+      <input type="file" id="file-input" accept=".glb,.gltf,.ply,.pcd" />
+    </label>
+    <div id="point-controls">
+      <span>Puntos</span>
+      <input type="range" id="point-size" min="0.002" max="0.08" step="0.002" value="0.015" />
+    </div>
+  </div>
+
+  <div id="status">Cargando mapa...</div>
+  <div id="hint">1 dedo: rotar · 2 dedos: mover · pellizcar: zoom</div>
+
+  <div id="walk-ui">
+    <div id="joystick-zone"><div id="joystick-knob"></div></div>
+    <div class="height-btns">
+      <button id="up-btn" aria-label="Subir">▲</button>
+      <button id="down-btn" aria-label="Bajar">▼</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+    import { PCDLoader } from 'three/addons/loaders/PCDLoader.js';
+    import { PLYLoader } from 'three/addons/loaders/PLYLoader.js';
+
+    // === MAPAS PÚBLICOS DESDE GITHUB ===
+    // Cuando subas tu mapa de RTAB-Map al mismo repo, cambia la URL a './mapa.glb' (o .ply / .pcd)
+    const PRESETS = {
+      zaghetto: {
+        url: 'https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/pcd/binary/Zaghetto.pcd',
+        ext: 'pcd',
+        flipX: true,      // Corrige convención de cámara (común en ROS/OpenCV)
+        isInterior: false
+      },
+      sponza: {
+        url: 'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/Sponza/glTF/Sponza.gltf',
+        ext: 'gltf',
+        flipX: false,
+        isInterior: true
+      }
+    };
+
+    // Escena y renderizador
+    const canvas = document.getElementById('app');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x11161d);
+
+    const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.01, 500);
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+
+    // Luces para mallas (.glb / .gltf / .ply)
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.3));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.6);
+    dirLight.position.set(10, 20, 10);
+    scene.add(dirLight);
+
+    // Loaders (con soporte Draco para .glb comprimidos desde Blender)
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/');
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.setDRACOLoader(dracoLoader);
+    const pcdLoader = new PCDLoader();
+    const plyLoader = new PLYLoader();
+
+    // Referencias UI
+    const statusEl = document.getElementById('status');
+    const hintEl = document.getElementById('hint');
+    const presetSelect = document.getElementById('preset-select');
+    const modeBtn = document.getElementById('mode-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const fileInput = document.getElementById('file-input');
+    const pointControls = document.getElementById('point-controls');
+    const pointSizeInput = document.getElementById('point-size');
+    const walkUI = document.getElementById('walk-ui');
+    const joyZone = document.getElementById('joystick-zone');
+    const joyKnob = document.getElementById('joystick-knob');
+    const upBtn = document.getElementById('up-btn');
+    const downBtn = document.getElementById('down-btn');
+
+    let currentObject = null;
+    let activePointsMaterial = null;
+    let sceneSize = 5;
+    let lastInterior = false;
+    let walkMode = false;
+    let yaw = 0, pitch = 0;
+
+    function setStatus(msg) {
+      statusEl.textContent = msg;
+      statusEl.classList.toggle('hidden', !msg);
+    }
+
+    function clearCurrent() {
+      if (!currentObject) return;
+      scene.remove(currentObject);
+      currentObject.traverse((child) => {
+        if (child.geometry) child.geometry.dispose();
+        if (child.material) {
+          const mats = Array.isArray(child.material) ? child.material : [child.material];
+          mats.forEach((m) => m.dispose());
+        }
+      });
+      currentObject = null;
+      activePointsMaterial = null;
+      pointControls.style.display = 'none';
+    }
+
+    function frameObject(obj, isInterior) {
+      const box = new THREE.Box3().setFromObject(obj);
+      const center = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      obj.position.sub(center); // Centra el mapa en (0, 0, 0)
+
+      sceneSize = Math.max(size.x, size.y, size.z) || 1;
+      camera.near = Math.max(sceneSize / 2000, 0.005);
+      camera.far = Math.max(sceneSize * 20, 200);
+      camera.updateProjectionMatrix();
+
+      if (isInterior) {
+        camera.position.set(0, -size.y * 0.25, 0);
+        controls.target.set(1, -size.y * 0.25, 0);
+      } else {
+        camera.position.set(sceneSize * 0.75, sceneSize * 0.45, sceneSize * 0.75);
+        controls.target.set(0, 0, 0);
+      }
+      controls.update();
+
+      const euler = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ');
+      yaw = euler.y;
+      pitch = euler.x;
+    }
+
+    function onProgress(xhr) {
+      if (xhr.total) {
+        const pct = Math.min(100, Math.round((xhr.loaded / xhr.total) * 100));
+        setStatus(`Cargando mapa... ${pct}%`);
+      }
+    }
+
+    function onError(err) {
+      console.error(err);
+      setStatus('Error al cargar el mapa. Revisa tu conexión o el formato del archivo.');
+    }
+
+    function setupPointsMaterial(points) {
+      const hasColor = Boolean(points.geometry.getAttribute('color'));
+      points.material.size = parseFloat(pointSizeInput.value);
+      points.material.sizeAttenuation = true;
+      points.material.vertexColors = hasColor;
+      if (!hasColor) points.material.color.setHex(0x38bdf8);
+      activePointsMaterial = points.material;
+      pointControls.style.display = 'flex';
+    }
+
+    function loadMap({ url, ext, flipX = false, isInterior = false }) {
+      clearCurrent();
+      lastInterior = isInterior;
+      setStatus('Cargando mapa...');
+
+      const finalize = (obj) => {
+        if (flipX) obj.rotation.x = Math.PI;
+        scene.add(obj);
+        currentObject = obj;
+        frameObject(obj, isInterior);
+        setStatus('');
+      };
+
+      if (ext === 'pcd') {
+        pcdLoader.load(url, (points) => {
+          setupPointsMaterial(points);
+          finalize(points);
+        }, onProgress, onError);
+      } else if (ext === 'ply') {
+        plyLoader.load(url, (geometry) => {
+          const hasColor = Boolean(geometry.getAttribute('color'));
+          if (geometry.index) {
+            geometry.computeVertexNormals();
+            const mat = new THREE.MeshStandardMaterial({ vertexColors: hasColor, roughness: 0.85 });
+            finalize(new THREE.Mesh(geometry, mat));
+          } else {
+            const mat = new THREE.PointsMaterial({ size: 0.015, vertexColors: hasColor });
+            const points = new THREE.Points(geometry, mat);
+            setupPointsMaterial(points);
+            finalize(points);
+          }
+        }, onProgress, onError);
+      } else {
+        gltfLoader.load(url, (gltf) => finalize(gltf.scene), onProgress, onError);
+      }
+    }
+
+    // Cambiar modo Órbita / Caminar
+    function setWalkMode(enabled) {
+      walkMode = enabled;
+      controls.enabled = !enabled;
+      modeBtn.classList.toggle('active', enabled);
+      modeBtn.textContent = enabled ? 'Modo: Caminar' : 'Modo: Órbita';
+      walkUI.classList.toggle('visible', enabled);
+      hintEl.textContent = enabled
+        ? 'Joystick: caminar · arrastrar pantalla: mirar'
+        : '1 dedo: rotar · 2 dedos: mover · pellizcar: zoom';
+
+      if (enabled) {
+        const euler = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ');
+        yaw = euler.y;
+        pitch = euler.x;
+      } else {
+        const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+        controls.target.copy(camera.position).addScaledVector(dir, sceneSize * 0.2);
+        controls.update();
+      }
+    }
+
+    modeBtn.addEventListener('click', () => setWalkMode(!walkMode));
+    resetBtn.addEventListener('click', () => currentObject && frameObject(currentObject, lastInterior));
+    presetSelect.addEventListener('change', () => loadMap(PRESETS[presetSelect.value]));
+    pointSizeInput.addEventListener('input', () => {
+      if (activePointsMaterial) activePointsMaterial.size = parseFloat(pointSizeInput.value);
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const ext = file.name.split('.').pop().toLowerCase();
+      const url = URL.createObjectURL(file);
+      loadMap({ url, ext, flipX: false, isInterior: false });
+    });
+
+    // === Controles de movimiento (Joystick táctil + Teclado WASD) ===
+    let joyId = null, moveX = 0, moveY = 0, moveZ = 0;
+    const maxRadius = 40;
+
+    function updateJoystick(clientX, clientY) {
+      const rect = joyZone.getBoundingClientRect();
+      const dx = clientX - (rect.left + rect.width / 2);
+      const dy = clientY - (rect.top + rect.height / 2);
+      const dist = Math.hypot(dx, dy);
+      const clamped = Math.min(dist, maxRadius);
+      const angle = Math.atan2(dy, dx);
+      const x = Math.cos(angle) * clamped;
+      const y = Math.sin(angle) * clamped;
+      joyKnob.style.transform = `translate(${x}px, ${y}px)`;
+      moveX = x / maxRadius;
+      moveY = -y / maxRadius;
+    }
+
+    joyZone.addEventListener('touchstart', (e) => {
+      const t = e.changedTouches[0];
+      joyId = t.identifier;
+      updateJoystick(t.clientX, t.clientY);
+    });
+    joyZone.addEventListener('touchmove', (e) => {
+      for (const t of e.changedTouches) {
+        if (t.identifier === joyId) updateJoystick(t.clientX, t.clientY);
+      }
+    });
+    const resetJoy = (e) => {
+      for (const t of e.changedTouches) {
+        if (t.identifier === joyId) {
+          joyId = null; moveX = 0; moveY = 0;
+          joyKnob.style.transform = 'translate(0, 0)';
+        }
+      }
+    };
+    joyZone.addEventListener('touchend', resetJoy);
+    joyZone.addEventListener('touchcancel', resetJoy);
+
+    // Mirar alrededor arrastrando pantalla (táctil y mouse)
+    let lookId = null, lastX = 0, lastY = 0, mouseLooking = false;
+    canvas.addEventListener('touchstart', (e) => {
+      if (!walkMode || lookId !== null) return;
+      const t = e.changedTouches[0];
+      lookId = t.identifier; lastX = t.clientX; lastY = t.clientY;
+    });
+    canvas.addEventListener('touchmove', (e) => {
+      if (!walkMode) return;
+      for (const t of e.changedTouches) {
+        if (t.identifier === lookId) {
+          yaw -= (t.clientX - lastX) * 0.0045;
+          pitch = Math.max(-1.45, Math.min(1.45, pitch - (t.clientY - lastY) * 0.0045));
+          lastX = t.clientX; lastY = t.clientY;
+        }
+      }
+    });
+    canvas.addEventListener('touchend', (e) => {
+      for (const t of e.changedTouches) if (t.identifier === lookId) lookId = null;
+    });
+    canvas.addEventListener('mousedown', (e) => {
+      if (!walkMode) return;
+      mouseLooking = true; lastX = e.clientX; lastY = e.clientY;
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!walkMode || !mouseLooking) return;
+      yaw -= (e.clientX - lastX) * 0.0035;
+      pitch = Math.max(-1.45, Math.min(1.45, pitch - (e.clientY - lastY) * 0.0035));
+      lastX = e.clientX; lastY = e.clientY;
+    });
+    window.addEventListener('mouseup', () => { mouseLooking = false; });
+
+    // Botones subir / bajar
+    const bindHold = (el, val) => {
+      el.addEventListener('pointerdown', () => { moveZ = val; });
+      el.addEventListener('pointerup', () => { moveZ = 0; });
+      el.addEventListener('pointerleave', () => { moveZ = 0; });
+    };
+    bindHold(upBtn, 1);
+    bindHold(downBtn, -1);
+
+    // Teclado PC
+    const keys = {};
+    window.addEventListener('keydown', (e) => { keys[e.code] = true; });
+    window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+    // Bucle de renderizado
+    const clock = new THREE.Clock();
+    const forward = new THREE.Vector3();
+    const right = new THREE.Vector3();
+    const euler = new THREE.Euler(0, 0, 0, 'YXZ');
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      if (walkMode) {
+        euler.set(pitch, yaw, 0, 'YXZ');
+        camera.quaternion.setFromEuler(euler);
+
+        const kx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+        const ky = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
+        const kz = (keys.KeyE ? 1 : 0) - (keys.KeyQ ? 1 : 0);
+
+        const speed = sceneSize * 0.25 * dt;
+        forward.set(-Math.sin(yaw), 0, -Math.cos(yaw));
+        right.set(Math.cos(yaw), 0, -Math.sin(yaw));
+
+        camera.position.addScaledVector(forward, (moveY + ky) * speed);
+        camera.position.addScaledVector(right, (moveX + kx) * speed);
+        camera.position.y += (moveZ + kz) * speed * 0.7;
+      } else {
+        controls.update();
+      }
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Carga inicial
+    loadMap(PRESETS.zaghetto);
+    animate();
+  </script>
+</body>
+</html>
