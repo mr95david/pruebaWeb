@@ -96,6 +96,7 @@
 
   <div class="toolbar">
     <select id="preset-select" title="Elegir mapa">
+      <option value="model_1">Mi mapa RTAB-Map (model_1)</option>
       <option value="zaghetto">Nube real: Zaghetto (PCD)</option>
       <option value="sponza">Interior real: Sponza (glTF)</option>
     </select>
@@ -130,19 +131,26 @@
     import { PCDLoader } from 'three/addons/loaders/PCDLoader.js';
     import { PLYLoader } from 'three/addons/loaders/PLYLoader.js';
 
-    // === MAPAS PÚBLICOS DESDE GITHUB ===
-    // Cuando subas tu mapa de RTAB-Map al mismo repo, cambia la URL a './mapa.glb' (o .ply / .pcd)
+    // === MAPAS DISPONIBLES ===
     const PRESETS = {
+      model_1: {
+        url: './models/model_1.ply',
+        ext: 'ply',
+        rotationX: -Math.PI / 2, // Convierte Z-up (ROS / RTAB-Map) a Y-up (Three.js)
+        isInterior: false,
+        pointSize: 0.025
+      },
       zaghetto: {
         url: 'https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/pcd/binary/Zaghetto.pcd',
         ext: 'pcd',
-        flipX: true,      // Corrige convención de cámara (común en ROS/OpenCV)
-        isInterior: false
+        rotationX: Math.PI,      // Corrige convención de cámara (común en ROS/OpenCV)
+        isInterior: false,
+        pointSize: 0.015
       },
       sponza: {
         url: 'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/Sponza/glTF/Sponza.gltf',
         ext: 'gltf',
-        flipX: false,
+        rotationX: 0,
         isInterior: true
       }
     };
@@ -267,13 +275,14 @@
       pointControls.style.display = 'flex';
     }
 
-    function loadMap({ url, ext, flipX = false, isInterior = false }) {
+    function loadMap({ url, ext, rotationX = 0, isInterior = false, pointSize }) {
       clearCurrent();
       lastInterior = isInterior;
+      if (pointSize !== undefined) pointSizeInput.value = String(pointSize);
       setStatus('Cargando mapa...');
 
       const finalize = (obj) => {
-        if (flipX) obj.rotation.x = Math.PI;
+        if (rotationX) obj.rotation.x = rotationX;
         scene.add(obj);
         currentObject = obj;
         frameObject(obj, isInterior);
@@ -288,12 +297,12 @@
       } else if (ext === 'ply') {
         plyLoader.load(url, (geometry) => {
           const hasColor = Boolean(geometry.getAttribute('color'));
-          if (geometry.index) {
+          if (geometry.index && geometry.index.count > 0) {
             geometry.computeVertexNormals();
             const mat = new THREE.MeshStandardMaterial({ vertexColors: hasColor, roughness: 0.85 });
             finalize(new THREE.Mesh(geometry, mat));
           } else {
-            const mat = new THREE.PointsMaterial({ size: 0.015, vertexColors: hasColor });
+            const mat = new THREE.PointsMaterial({ size: parseFloat(pointSizeInput.value), vertexColors: hasColor });
             const points = new THREE.Points(geometry, mat);
             setupPointsMaterial(points);
             finalize(points);
@@ -338,7 +347,7 @@
       if (!file) return;
       const ext = file.name.split('.').pop().toLowerCase();
       const url = URL.createObjectURL(file);
-      loadMap({ url, ext, flipX: false, isInterior: false });
+      loadMap({ url, ext, rotationX: 0, isInterior: false });
     });
 
     // === Controles de movimiento (Joystick táctil + Teclado WASD) ===
@@ -464,7 +473,7 @@
     });
 
     // Carga inicial
-    loadMap(PRESETS.zaghetto);
+    loadMap(PRESETS.model_1);
     animate();
   </script>
 </body>
