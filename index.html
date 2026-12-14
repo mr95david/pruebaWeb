@@ -97,6 +97,7 @@
   <div class="toolbar">
     <select id="preset-select" title="Elegir mapa">
       <option value="model_1">Mi mapa RTAB-Map (model_1)</option>
+      <option value="model_corredor">Mi mapa RTAB-Map (model_corredor)</option>
       <option value="zaghetto">Nube real: Zaghetto (PCD)</option>
       <option value="sponza">Interior real: Sponza (glTF)</option>
     </select>
@@ -135,6 +136,13 @@
     const PRESETS = {
       model_1: {
         url: './models/model_1.ply',
+        ext: 'ply',
+        rotationX: -Math.PI / 2, // Convierte Z-up (ROS / RTAB-Map) a Y-up (Three.js)
+        isInterior: false,
+        pointSize: 0.025
+      },
+      model_corredor: {
+        url: './models/model_corredor.ply',
         ext: 'ply',
         rotationX: -Math.PI / 2, // Convierte Z-up (ROS / RTAB-Map) a Y-up (Three.js)
         isInterior: false,
