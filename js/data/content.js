@@ -125,3 +125,56 @@ export const methodologySteps = [
     figure: 'assets/img/metodologia/evaluacion.jpg',
   },
 ];
+
+// Videos de la demo en tiempo real. Para publicar uno, pega en `youtube` el enlace de YouTube
+// (sirve el enlace completo, el corto youtu.be/... o solo el identificador). Mientras esté vacío,
+// el botón muestra la portada con el aviso «Vídeo disponible pronto».
+// `results`: valores de resumen.txt de cada vídeo, medidos durante esa ejecución (se muestran en «Descripción de resultados»).
+// Origen: ~/Desktop/videos_demo/<carpeta> (info.txt y resumen.txt). Portadas: assets/img/demo/.
+export const demoVideos = [
+  {
+    id: '1_laboratorio_d435i',
+    environment: 'Laboratorio',
+    camera: 'D435i estéreo',
+    pipeline: 'OKVIS2-X + RTAB-Map + Dual Map',
+    duration: '6:05',
+    results: { odometry: 'OKVIS2-X', hz: 28.5, latency: 52, latencyP95: 83, nodes: 682, update: 122, loopsGlobal: 159, loopsProximity: 105, jumps: 63, jumpMax: 17, validatedDiff: 3.3, validatedMax: 14.4, revisitP90: 0.06, revisits: 493, objects: 32, keyframes: 715, merged: 11, cpu: 2.7, dualmapCpu: 6.7, gpu: 18 },
+    youtube: 'https://youtu.be/chEJd4ux8ZM',
+  },
+  {
+    id: '2_laboratorio_l515',
+    environment: 'Laboratorio',
+    camera: 'L515',
+    pipeline: 'KISS-ICP + RTAB-Map + Dual Map',
+    duration: '5:31',
+    results: { odometry: 'KISS-ICP', hz: 24.4, latency: 202, latencyP95: 265, nodes: 606, update: 121, loopsGlobal: 129, loopsProximity: 63, jumps: 78, jumpMax: 13, validatedDiff: 4.2, validatedMax: 17.5, revisitP90: 0.07, revisits: 291, objects: 41, keyframes: 773, merged: 8, cpu: 11.1, dualmapCpu: 6.3, gpu: 16 },
+    youtube: 'https://www.youtube.com/watch?v=TH4wUMqVU2M',
+  },
+  {
+    id: '3_salon_d435i',
+    environment: 'Sala de Reuniones',
+    camera: 'D435i',
+    pipeline: 'Odometría del robot + RTAB-Map + Dual Map',
+    duration: '3:24',
+    results: { odometry: 'Odometría grabada en el robot (RTAB-Map)', hz: 15.6, latency: 76, latencyP95: 97, nodes: 345, update: 124, loopsGlobal: 47, loopsProximity: 37, jumps: 22, jumpMax: 46, validatedDiff: 2.2, validatedMax: 4.8, revisitP90: 0.04, revisits: 52, objects: 11, keyframes: 335, merged: 5, cpu: 1.0, dualmapCpu: 3.9, gpu: 11, notes: ['Dual Map se cerró antes de terminar el recorrido: su mapa de objetos está incompleto.'] },
+    youtube: 'https://www.youtube.com/watch?v=uBs8SgJpopA',
+  },
+  {
+    id: '5_corredor_d435i',
+    environment: 'Corredor',
+    camera: 'D435i estéreo',
+    pipeline: 'OKVIS2-X + RTAB-Map + Dual Map',
+    duration: '6:54',
+    results: { odometry: 'OKVIS2-X', hz: 28.5, latency: 48, latencyP95: 78, nodes: 764, update: 126, loopsGlobal: 7, loopsProximity: 0, jumps: 1, jumpMax: 16, validatedDiff: 9.4, validatedMax: 25.7, revisitP90: 0.25, revisits: 25, objects: 18, keyframes: 1009, merged: 0, cpu: 2.7, dualmapCpu: 4.3, gpu: 16 },
+    youtube: 'https://youtu.be/w5j2vPJMMyA',
+  },
+  {
+    id: '6_corredor_l515_ekf',
+    environment: 'Corredor',
+    camera: 'L515',
+    pipeline: 'KISS-ICP + IMU (EKF) + RTAB-Map + Dual Map',
+    duration: '6:54',
+    results: { odometry: 'KISS-ICP + IMU (EKF)', hz: 30.0, latency: 2, latencyP95: 5, nodes: 765, update: 94, loopsGlobal: 11, loopsProximity: 1, jumps: 10, jumpMax: 267, validatedDiff: 3.1, validatedMax: 5.9, revisitP90: 0.04, revisits: 10, objects: 29, keyframes: 1152, merged: 2, cpu: 0.7, dualmapCpu: 4.7, gpu: 26, notes: ['La odometría se calculó antes, en la evaluación, y se reproduce junto a la grabación: su retraso no es comparable con el de los otros vídeos.'] },
+    youtube: 'https://www.youtube.com/watch?v=jZENVOwQ43Y',
+  },
+];

@@ -24,6 +24,7 @@ export const en = {
   'Ver resultados': 'See the results',
   'Ver la demo': 'Watch the demo',
   'Mapa 3D destacado (captura o render)': 'Featured 3D map (screenshot or render)',
+  'Del laboratorio real al mapa 3D y a los objetos que identifica DualMap': 'From the real lab to the 3D map and the objects DualMap identifies',
 
   // Stages
   'Cifras del estudio': 'The study in numbers',
@@ -256,14 +257,84 @@ export const en = {
 
   // 05 Demo, 06 Conclusions, footer
   'Demo en tiempo real': 'Real-time demo',
-  'Grabación del sistema reconstruyendo el entorno mientras la cámara se desplaza, con la configuración seleccionada como óptima.':
-    'Recording of the system reconstructing the environment while the camera moves, using the configuration selected as optimal.',
-  'Vídeo de la demo': 'Demo video',
+  'El sistema completo funcionando a la velocidad real de la grabación: odometría, mapa 3D de RTAB-Map y objetos reconocidos por Dual Map. Elige un recorrido para ver su vídeo.':
+    'The complete system running at the real speed of the recording: odometry, RTAB-Map 3D map and objects recognized by Dual Map. Choose a run to watch its video.',
+  'Vídeos de la demo': 'Demo videos',
+  'Odometría del robot + RTAB-Map + Dual Map': 'Robot odometry + RTAB-Map + Dual Map',
+  'OKVIS2-X + RTAB-Map + Dual Map': 'OKVIS2-X + RTAB-Map + Dual Map',
+  D435i: 'D435i',
+  'Fotograma del vídeo: {title}': 'Video frame: {title}',
+  'Reproducir el vídeo: {title}': 'Play the video: {title}',
+  'Vídeo disponible pronto': 'Video coming soon',
+  'Descripción de resultados': 'Description of results',
+  'Valores medidos mientras se grababa este vídeo, con la grabación reproducida a velocidad real.':
+    'Values measured while this video was recorded, with the recording played back at real speed.',
+  'Mapa 3D (RTAB-Map)': '3D map (RTAB-Map)',
+  'Correcciones en vivo': 'Live corrections',
+  'Frente al mapa validado': 'Against the validated map',
+  'Al volver a un mismo lugar': 'Returning to the same place',
+  Consumo: 'Resource use',
+  'Odometría grabada en el robot (RTAB-Map)': 'Odometry recorded on the robot (RTAB-Map)',
+  '{name} · {hz} Hz · retraso medio {ms} ms (p95: {p95} ms)': '{name} · {hz} Hz · mean delay {ms} ms (p95: {p95} ms)',
+  '{nodes} nodos · {ms} ms por actualización · cierres de lazo: {g} globales y {p} por proximidad':
+    '{nodes} nodes · {ms} ms per update · loop closures: {g} global and {p} by proximity',
+  '{jumps} saltos de más de 2 cm al corregirse el mapa; el mayor, {max} cm':
+    '{jumps} jumps over 2 cm when the map was corrected; the largest, {max} cm',
+  'la trayectoria difiere {d} cm (máx.: {max} cm) de la obtenida en la evaluación':
+    'the trajectory differs by {d} cm (max.: {max} cm) from the one obtained in the evaluation',
+  'error de {e} m o menos en el 90 % de {n} pasadas': 'error of {e} m or less in 90 % of {n} passes',
+  '{objects} objetos en el mapa global · {kf} imágenes clave · {merged} duplicados fusionados':
+    '{objects} objects in the global map · {kf} keyframes · {merged} duplicates merged',
+  'CPU: {cpu} hilos de media para odometría y mapa, {dm} para Dual Map · GPU: {gpu} % de media':
+    'CPU: {cpu} threads on average for odometry and map, {dm} for Dual Map · GPU: {gpu} % on average',
+  'Dual Map se cerró antes de terminar el recorrido: su mapa de objetos está incompleto.':
+    'Dual Map closed before the run ended: its object map is incomplete.',
+  'La odometría se calculó antes, en la evaluación, y se reproduce junto a la grabación: su retraso no es comparable con el de los otros vídeos.':
+    'The odometry was computed beforehand, in the evaluation, and is played back with the recording: its delay is not comparable with the other videos.',
+  'Vídeo: {title}': 'Video: {title}',
+  'En el vídeo: azul, trayectoria · rojo y amarillo, cierres de lazo · colores, objetos de Dual Map · ejes, cámara.':
+    'In the video: blue, trajectory · red and yellow, loop closures · colours, Dual Map objects · axes, camera.',
   '[Hallazgo 1: mejor combinación sensor + modelo]': '[Finding 1: best sensor + model combination]',
   '[Hallazgo 2: efecto del estéreo activo]': '[Finding 2: effect of active stereo]',
   '[Hallazgo 3: viabilidad en tiempo real]': '[Finding 3: real-time feasibility]',
-  'Logo financiador': 'Funder logo',
-  'Logo adicional': 'Additional logo',
+  // 06 DualMap object query
+  'Consulta DualMap': 'DualMap query',
+  '06 · Resultados': '06 · Results',
+  'Consulta de objetos con DualMap': 'Object query with DualMap',
+  'Simulación de cómo DualMap responde a una consulta sobre su mapa global. Elige uno de los mapas de los vídeos y un objeto de los que identificó: el mueble que mejor responde se marca en rojo.':
+    'A simulation of how DualMap answers a query on its global map. Choose one of the maps from the videos and one of the objects it identified: the piece of furniture that best matches is marked in red.',
+  'Cargando la consulta de DualMap…': 'Loading the DualMap query…',
+  'No se pudo cargar la consulta de DualMap.': 'The DualMap query could not be loaded.',
+  Mapa: 'Map',
+  'Objetos identificados': 'Identified objects',
+  'Resultados de la consulta': 'Query results',
+  'Odometría del robot': 'Robot odometry',
+  '{odo} · {n} muebles y {k} objetos encima en el mapa global': '{odo} · {n} pieces of furniture and {k} objects on top in the global map',
+  'Elige un objeto para buscarlo en el mapa.': 'Choose an object to find it in the map.',
+  'Consulta enviada al modelo: «{q}». Los 5 mejores; pulsa uno para marcarlo.': 'Query sent to the model: “{q}”. The 5 best; press one to mark it.',
+  '({obj} encima)': '({obj} on top)',
+  'Vista superior del mapa global de DualMap': 'Top view of the DualMap global map',
+  'Mapa 3D de fondo': '3D map in the background',
+  'Colores por similitud': 'Similarity colours',
+  'Ver todo el mapa': 'Show the whole map',
+  'Quitar la marca': 'Clear the mark',
+  '¿Qué quieres encontrar?': 'What do you want to find?',
+  'Objetos que DualMap identificó en este recorrido (el número indica cuántas veces).':
+    'Objects DualMap identified in this run (the number says how many times).',
+  'Como en DualMap, cada mueble recibe la mayor similitud entre él y los objetos que tiene encima; por eso buscar «teclado» marca el escritorio que lo tiene. Las consultas se calcularon antes con el mismo modelo (MobileCLIP-S2), así que el resultado es el mismo que daría DualMap.':
+    'As in DualMap, each piece of furniture gets the highest similarity between itself and the objects on top of it; that is why searching for “keyboard” marks the desk that holds it. The queries were computed beforehand with the same model (MobileCLIP-S2), so the result is the same DualMap would give.',
+
+  'Universidad Federal de Espírito Santo (UFES)': 'Federal University of Espírito Santo (UFES)',
+  // Credits
+  Créditos: 'Credits',
+  'Este trabajo, «Implementación, Validación y Contribución a Sistema de SLAM Semántico de Vocabulario Abierto» (HCS, UFES), evalúa algoritmos de código abierto. Los métodos y su código pertenecen a sus autores y se usan bajo sus licencias.':
+    'This work, “Implementation, Validation and Contribution to an Open-Vocabulary Semantic SLAM System” (HCS, UFES), evaluates open-source algorithms. The methods and their code belong to their authors and are used under their licenses.',
+  'SLAM y mapeo 3D': 'SLAM and 3D mapping',
+  'SLAM visual-inercial y mapeo 3D': 'Visual-inertial SLAM and 3D mapping',
+  'Odometría LiDAR': 'LiDAR odometry',
+  'Odometría láser 2D': '2D laser odometry',
+  'Odometría visual-inercial': 'Visual-inertial odometry',
+  'Mapeo semántico de vocabulario abierto': 'Open-vocabulary semantic mapping',
   'Autores:': 'Authors:',
   'Orientadores:': 'Advisors:',
   'Código y repositorio: [pendiente]': 'Code and repository: [pending]',

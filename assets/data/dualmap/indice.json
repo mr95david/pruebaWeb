@@ -1,0 +1,236 @@
+{
+ "mapas": [
+  {
+   "id": "lab_d435i",
+   "video": "1_laboratorio_d435i",
+   "entorno": "Laboratorio",
+   "camara": "D435i estéreo",
+   "odometria": "OKVIS2-X",
+   "muebles": 32,
+   "objetos_encima": 31,
+   "mb": 14.6,
+   "objetos": [
+    {
+     "clase": "desk",
+     "veces": 14
+    },
+    {
+     "clase": "chair",
+     "veces": 12
+    },
+    {
+     "clase": "keyboard",
+     "veces": 7
+    },
+    {
+     "clase": "mouse",
+     "veces": 5
+    },
+    {
+     "clase": "shelf unit",
+     "veces": 4
+    },
+    {
+     "clase": "speaker",
+     "veces": 4
+    },
+    {
+     "clase": "tv",
+     "veces": 4
+    },
+    {
+     "clase": "computer",
+     "veces": 1
+    },
+    {
+     "clase": "floor lamp",
+     "veces": 1
+    },
+    {
+     "clase": "monitor",
+     "veces": 1
+    },
+    {
+     "clase": "remote control",
+     "veces": 1
+    },
+    {
+     "clase": "router",
+     "veces": 1
+    },
+    {
+     "clase": "table",
+     "veces": 1
+    }
+   ]
+  },
+  {
+   "id": "lab_l515",
+   "video": "2_laboratorio_l515",
+   "entorno": "Laboratorio",
+   "camara": "L515",
+   "odometria": "KISS-ICP",
+   "muebles": 41,
+   "objetos_encima": 20,
+   "mb": 4.9,
+   "objetos": [
+    {
+     "clase": "desk",
+     "veces": 18
+    },
+    {
+     "clase": "chair",
+     "veces": 10
+    },
+    {
+     "clase": "tv",
+     "veces": 5
+    },
+    {
+     "clase": "printer",
+     "veces": 4
+    },
+    {
+     "clase": "shelf unit",
+     "veces": 4
+    },
+    {
+     "clase": "cabinet",
+     "veces": 2
+    },
+    {
+     "clase": "computer",
+     "veces": 2
+    },
+    {
+     "clase": "keyboard",
+     "veces": 2
+    },
+    {
+     "clase": "monitor",
+     "veces": 2
+    },
+    {
+     "clase": "mouse",
+     "veces": 2
+    },
+    {
+     "clase": "router",
+     "veces": 2
+    },
+    {
+     "clase": "speaker",
+     "veces": 2
+    },
+    {
+     "clase": "trash bag",
+     "veces": 1
+    },
+    {
+     "clase": "trash can",
+     "veces": 1
+    }
+   ]
+  },
+  {
+   "id": "salon_d435i",
+   "video": "3_salon_d435i",
+   "entorno": "Sala de Reuniones",
+   "camara": "D435i",
+   "odometria": "Odometría del robot",
+   "muebles": 11,
+   "objetos_encima": 8,
+   "mb": 6.8,
+   "objetos": [
+    {
+     "clase": "chair",
+     "veces": 7
+    },
+    {
+     "clase": "desk",
+     "veces": 4
+    },
+    {
+     "clase": "remote control",
+     "veces": 2
+    },
+    {
+     "clase": "tv",
+     "veces": 2
+    },
+    {
+     "clase": "coffee maker",
+     "veces": 1
+    },
+    {
+     "clase": "mouse",
+     "veces": 1
+    },
+    {
+     "clase": "television stand",
+     "veces": 1
+    }
+   ]
+  },
+  {
+   "id": "corredor_d435i",
+   "video": "5_corredor_d435i",
+   "entorno": "Corredor",
+   "camara": "D435i estéreo",
+   "odometria": "OKVIS2-X",
+   "muebles": 18,
+   "objetos_encima": 0,
+   "mb": 11.6,
+   "objetos": [
+    {
+     "clase": "chair",
+     "veces": 9
+    },
+    {
+     "clase": "cabinet",
+     "veces": 4
+    },
+    {
+     "clase": "desk",
+     "veces": 1
+    },
+    {
+     "clase": "shelf unit",
+     "veces": 1
+    }
+   ]
+  },
+  {
+   "id": "corredor_l515_ekf",
+   "video": "6_corredor_l515_ekf",
+   "entorno": "Corredor",
+   "camara": "L515",
+   "odometria": "KISS-ICP + IMU (EKF)",
+   "muebles": 29,
+   "objetos_encima": 0,
+   "mb": 11.1,
+   "objetos": [
+    {
+     "clase": "chair",
+     "veces": 10
+    },
+    {
+     "clase": "cabinet",
+     "veces": 8
+    },
+    {
+     "clase": "shelf unit",
+     "veces": 3
+    },
+    {
+     "clase": "recycling bin",
+     "veces": 2
+    },
+    {
+     "clase": "desk",
+     "veces": 1
+    }
+   ]
+  }
+ ]
+}

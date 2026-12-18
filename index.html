@@ -37,7 +37,8 @@
       <li><a href="#odometria">Odometría</a></li>
       <li><a href="#mapas">Mapas 3D</a></li>
       <li><a href="#demo">Demo</a></li>
-      <li><a href="#conclusiones">Conclusiones</a></li>
+      <li><a href="#consulta">Consulta DualMap</a></li>
+      <!-- <li><a href="#conclusiones">Conclusiones</a></li>  (sección oculta) -->
     </ul>
     <div id="lang-switch" class="lang-switch" role="group" aria-label="Idioma">
       <button type="button" data-lang="es" lang="es" aria-label="Español">ES</button>
@@ -64,7 +65,9 @@
         <a class="btn btn--outline" href="#demo">Ver la demo</a>
       </div>
     </div>
-    <div class="media hero__media" data-src="assets/img/portada/mapa-destacado.jpg">Mapa 3D destacado (captura o render)</div>
+    <!-- Portada provisional (herramientas/componer_portada.py): realidad -> mapa 3D -> objetos de DualMap. -->
+    <img class="hero__media hero__image" src="assets/img/portada/portada.jpg" width="1600" height="1200"
+         alt="Del laboratorio real al mapa 3D y a los objetos que identifica DualMap">
   </section>
 
   <!-- C. Cifras en tres etapas -->
@@ -273,13 +276,24 @@
     <header class="section-header">
       <p class="section-number">05 · Resultados</p>
       <h2 class="section-title">Demo en tiempo real</h2>
-      <p class="section-lead">Grabación del sistema reconstruyendo el entorno mientras la cámara se desplaza, con la configuración seleccionada como óptima.</p>
+      <p class="section-lead">El sistema completo funcionando a la velocidad real de la grabación: odometría, mapa 3D de RTAB-Map y objetos reconocidos por Dual Map. Elige un recorrido para ver su vídeo.</p>
     </header>
-    <div class="media media--dark media--rounded" data-src="assets/video/demo.mp4">Vídeo de la demo</div>
+    <div id="demo-box" class="card" data-i18n-skip></div>
   </section>
 
   <!-- K. Conclusiones -->
-  <section id="conclusiones" class="section" style="padding-bottom: 24px">
+  <!-- K. Consulta de objetos con DualMap (datos en assets/data/dualmap, generados con herramientas/exportar_dualmap.py) -->
+  <section id="consulta" class="section" style="padding-bottom: 24px">
+    <header class="section-header">
+      <p class="section-number">06 · Resultados</p>
+      <h2 class="section-title">Consulta de objetos con DualMap</h2>
+      <p class="section-lead">Simulación de cómo DualMap responde a una consulta sobre su mapa global. Elige uno de los mapas de los vídeos y un objeto de los que identificó: el mueble que mejor responde se marca en rojo.</p>
+    </header>
+    <div id="dualmap-box" class="card odo-box" data-i18n-skip><p class="odo-status">Cargando la consulta de DualMap…</p></div>
+  </section>
+
+  <!-- Conclusiones. Oculta temporalmente: en su lugar va la consulta de DualMap. -->
+  <section id="conclusiones" class="section" style="padding-bottom: 24px" hidden>
     <header class="section-header">
       <p class="section-number">06</p>
       <h2 class="section-title">Conclusiones</h2>
@@ -291,15 +305,59 @@
     </div>
   </section>
 
+  <!-- Créditos de los algoritmos evaluados (autores, publicación y repositorio oficial) -->
+  <section id="creditos" class="section credits">
+    <header class="section-header">
+      <h2 class="section-title credits__title">Créditos</h2>
+      <p class="credits__lead">Este trabajo, «Implementación, Validación y Contribución a Sistema de SLAM Semántico de Vocabulario Abierto» (HCS, UFES), evalúa algoritmos de código abierto. Los métodos y su código pertenecen a sus autores y se usan bajo sus licencias.</p>
+    </header>
+    <ul class="credits__list">
+        <li class="credit">
+          <p class="credit__name">RTAB-Map <span class="credit__role">SLAM y mapeo 3D</span></p>
+          <p class="credit__authors">M. Labbé, F. Michaud · Journal of Field Robotics, 2019</p>
+          <a class="credit__link" href="https://github.com/introlab/rtabmap" target="_blank" rel="noopener">github.com/introlab/rtabmap</a>
+        </li>
+        <li class="credit">
+          <p class="credit__name">OKVIS2-X <span class="credit__role">SLAM visual-inercial y mapeo 3D</span></p>
+          <p class="credit__authors">S. Boche, J. Jung, S. Barbas Laina, S. Leutenegger · IEEE Transactions on Robotics, 2025</p>
+          <a class="credit__link" href="https://github.com/ethz-mrl/OKVIS2-X" target="_blank" rel="noopener">github.com/ethz-mrl/OKVIS2-X</a>
+        </li>
+        <li class="credit">
+          <p class="credit__name">KISS-ICP <span class="credit__role">Odometría LiDAR</span></p>
+          <p class="credit__authors">I. Vizzo, T. Guadagnino, B. Mersch, L. Wiesmann, J. Behley, C. Stachniss · IEEE Robotics and Automation Letters, 2023</p>
+          <a class="credit__link" href="https://github.com/PRBonn/kiss-icp" target="_blank" rel="noopener">github.com/PRBonn/kiss-icp</a>
+        </li>
+        <li class="credit">
+          <p class="credit__name">rf2o <span class="credit__role">Odometría láser 2D</span></p>
+          <p class="credit__authors">M. Jaimez, J. G. Monroy et al. · ICRA, 2016</p>
+          <a class="credit__link" href="https://github.com/MAPIRlab/rf2o_laser_odometry" target="_blank" rel="noopener">github.com/MAPIRlab/rf2o_laser_odometry</a>
+        </li>
+        <li class="credit">
+          <p class="credit__name">OpenVINS <span class="credit__role">Odometría visual-inercial</span></p>
+          <p class="credit__authors">P. Geneva, K. Eckenhoff, W. Lee, Y. Yang, G. Huang · ICRA, 2020</p>
+          <a class="credit__link" href="https://github.com/rpng/open_vins" target="_blank" rel="noopener">github.com/rpng/open_vins</a>
+        </li>
+        <li class="credit">
+          <p class="credit__name">OpenVIO <span class="credit__role">Odometría visual-inercial</span></p>
+          <p class="credit__authors">S. Choi · arXiv, 2026</p>
+          <a class="credit__link" href="https://github.com/93won/openvio" target="_blank" rel="noopener">github.com/93won/openvio</a>
+        </li>
+        <li class="credit">
+          <p class="credit__name">DualMap <span class="credit__role">Mapeo semántico de vocabulario abierto</span></p>
+          <p class="credit__authors">J. Jiang, Y. Zhu, Z. Wu, J. Song · IEEE Robotics and Automation Letters, 2025</p>
+          <a class="credit__link" href="https://github.com/Eku127/DualMap" target="_blank" rel="noopener">github.com/Eku127/DualMap</a>
+        </li>
+    </ul>
+  </section>
+
 </main>
 
 <!-- L. Pie -->
 <footer>
   <div class="logo-row container">
-    <div class="media media--contain" data-src="assets/img/logos/hcs.png">Logo HCS Laboratory</div>
-    <div class="media media--contain" data-src="assets/img/logos/ppgee-ufes.png">Logo PPGEE · UFES</div>
-    <div class="media media--contain" data-src="assets/img/logos/financiador.png">Logo financiador</div>
-    <div class="media media--contain" data-src="assets/img/logos/adicional.png">Logo adicional</div>
+    <img class="logo" src="assets/img/logos/ufes.png" alt="Universidad Federal de Espírito Santo (UFES)" width="400" height="333">
+    <img class="logo" src="assets/img/logos/hcs.svg" alt="Human Centered System Laboratory (HCS)" width="750" height="750">
+    <img class="logo" src="assets/img/logos/capes.svg" alt="CAPES" width="1063" height="987">
   </div>
   <div class="footer-band">
     <div class="footer-band__inner container">
