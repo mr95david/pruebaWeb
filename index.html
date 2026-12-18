@@ -1,488 +1,319 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Visor 3D de Mapas</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: 100%; height: 100%; overflow: hidden;
-      background: #11161d; color: #f1f5f9;
-      font-family: system-ui, -apple-system, sans-serif;
-      touch-action: none; user-select: none; -webkit-user-select: none;
-    }
-    #app { width: 100%; height: 100%; display: block; }
-
-    /* Barra superior */
-    .toolbar {
-      position: fixed; top: 10px; left: 10px; right: 10px;
-      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
-      z-index: 10; pointer-events: none;
-    }
-    .toolbar > * { pointer-events: auto; }
-    select, button, label.btn {
-      background: rgba(15, 23, 42, 0.85); color: #f8fafc;
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      border-radius: 8px; padding: 8px 11px; font-size: 13px;
-      backdrop-filter: blur(6px); cursor: pointer;
-    }
-    button.active { background: #2563eb; border-color: #60a5fa; }
-    input[type="file"] { display: none; }
-
-    /* Control de tamaño de punto */
-    #point-controls {
-      display: none; align-items: center; gap: 6px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      border-radius: 8px; padding: 6px 10px; font-size: 12px;
-    }
-    #point-size { width: 80px; }
-
-    /* Estado de carga / errores */
-    #status {
-      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      background: rgba(15, 23, 42, 0.92); padding: 14px 20px; border-radius: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.3); font-size: 14px;
-      text-align: center; max-width: 85vw; z-index: 20;
-    }
-    #status.hidden { display: none; }
-
-    /* Ayuda inferior */
-    #hint {
-      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.72); padding: 6px 12px; border-radius: 20px;
-      font-size: 12px; color: #cbd5e1; white-space: nowrap; pointer-events: none;
-      z-index: 10;
-    }
-
-    /* Joystick virtual (modo caminar) */
-    #walk-ui { display: none; }
-    #walk-ui.visible { display: block; }
-    #joystick-zone {
-      position: fixed; bottom: 48px; left: 24px;
-      width: 116px; height: 116px; border-radius: 50%;
-      background: rgba(15, 23, 42, 0.45);
-      border: 2px solid rgba(255, 255, 255, 0.3);
-      z-index: 15; touch-action: none;
-    }
-    #joystick-knob {
-      position: absolute; top: 50%; left: 50%;
-      width: 46px; height: 46px; margin: -23px 0 0 -23px;
-      border-radius: 50%; background: rgba(59, 130, 246, 0.85);
-      border: 2px solid #fff; pointer-events: none;
-    }
-    .height-btns {
-      position: fixed; bottom: 56px; right: 24px;
-      display: flex; flex-direction: column; gap: 10px; z-index: 15;
-    }
-    .height-btns button {
-      width: 48px; height: 48px; border-radius: 50%; font-size: 18px;
-      display: flex; align-items: center; justify-content: center;
-    }
-  </style>
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evaluación de odometría y mapeo 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/sections.css">
+  <!-- three.js 0.170 (copia local en vendor/three) para el visor de mapas 3D; se carga solo al abrir un mapa. -->
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
       }
     }
   </script>
+  <script type="module" src="js/main.js"></script>
 </head>
 <body>
-  <canvas id="app"></canvas>
 
-  <div class="toolbar">
-    <select id="preset-select" title="Elegir mapa">
-      <option value="model_1">Mi mapa RTAB-Map (model_1)</option>
-      <option value="model_corredor">Mi mapa RTAB-Map (model_corredor)</option>
-      <option value="zaghetto">Nube real: Zaghetto (PCD)</option>
-      <option value="sponza">Interior real: Sponza (glTF)</option>
-    </select>
-    <button id="mode-btn">Modo: Órbita</button>
-    <button id="reset-btn">Centrar</button>
-    <label class="btn">
-      Abrir archivo
-      <input type="file" id="file-input" accept=".glb,.gltf,.ply,.pcd" />
-    </label>
-    <div id="point-controls">
-      <span>Puntos</span>
-      <input type="range" id="point-size" min="0.002" max="0.08" step="0.002" value="0.015" />
+<header class="site-header">
+  <nav class="site-nav container" aria-label="Principal">
+    <a class="brand" href="#inicio">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>
+      [Nombre del proyecto]
+    </a>
+    <ul class="nav-links">
+      <li><a href="#espacio">Entorno</a></li>
+      <li><a href="#sensores">Sensores</a></li>
+      <!-- Oculto temporalmente: <li><a href="#metodologia">Metodología</a></li> -->
+      <li><a href="#odometria">Odometría</a></li>
+      <li><a href="#mapas">Mapas 3D</a></li>
+      <li><a href="#demo">Demo</a></li>
+      <li><a href="#conclusiones">Conclusiones</a></li>
+    </ul>
+    <div id="lang-switch" class="lang-switch" role="group" aria-label="Idioma">
+      <button type="button" data-lang="es" lang="es" aria-label="Español">ES</button>
+      <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
+    </div>
+  </nav>
+</header>
+
+<main class="page-main container">
+
+  <!-- B. Portada -->
+  <section id="inicio" class="hero">
+    <div class="hero__text">
+      <p class="hero__university">UNIVERSIDAD FEDERAL DE ESPÍRITO SANTO</p>
+      <h1 class="hero__title">Implementación, Validación y Contribución a Sistema de SLAM Semántico de Vocabulario Abierto</h1>
+      <a class="hero__lab" href="https://www.instagram.com/hcs.ufes/">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"/></svg>
+        Human Centered System Laboratory
+      </a>
+      <p class="hero__lead">Ante el creciente interés por la robótica autónoma y el rápido avance de la inteligencia artificial, resulta imprescindible garantizar una localización confiable y una implementación en tiempo real de los sistemas de percepción y navegación de los robots en entornos reales. Esto exige asegurar la adquisición y comunicación de datos visuales y de orientación con baja latencia, junto con el procesamiento de imágenes, la extracción de características y la descripción semántica del entorno, como base para la toma de decisiones autónoma.</p>
+      <div class="button-row">
+        <a class="btn btn--primary" href="#mapas">Explorar los mapas 3D</a>
+        <a class="btn btn--outline" href="#odometria">Ver resultados</a>
+        <a class="btn btn--outline" href="#demo">Ver la demo</a>
+      </div>
+    </div>
+    <div class="media hero__media" data-src="assets/img/portada/mapa-destacado.jpg">Mapa 3D destacado (captura o render)</div>
+  </section>
+
+  <!-- C. Cifras en tres etapas -->
+  <section class="stages" aria-label="Cifras del estudio">
+    <article class="stage">
+      <div class="stage__body">
+        <p class="eyebrow">Etapa 1 · Odometría</p>
+        <div class="stage__stats">
+          <div><p class="stat__value">6</p><p class="stat__label">algoritmos</p></div>
+          <div><p class="stat__value">14</p><p class="stat__label">configuraciones</p></div>
+          <div><p class="stat__value">64</p><p class="stat__label">recorridos</p></div>
+        </div>
+        <ul class="chip-list">
+          <li class="chip">RTAB-Map</li>
+          <li class="chip">KISS-ICP</li>
+          <li class="chip">rf2o</li>
+          <li class="chip">OKVIS2-X</li>
+          <li class="chip">OpenVIO</li>
+          <li class="chip">OpenVINS</li>
+        </ul>
+        <p class="stat__label">Entornos: laboratorio, sala de reuniones y corredor</p>
+      </div>
+      <div class="stage__result">
+        <span class="stage__result-value">416</span>
+        <span class="stage__result-label">trayectorias estimadas</span>
+      </div>
+    </article>
+
+    <div class="stage__arrow"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--color-band)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg></div>
+
+    <article class="stage">
+      <div class="stage__body">
+        <p class="eyebrow">Etapa 2 · Mapeo 3D</p>
+        <div class="stage__highlight">
+          <p class="stat__value">9</p>
+          <div class="stage__highlight-text">
+            <p><strong>combinaciones de odometría y cámara seleccionadas</strong></p>
+            <p class="stat__label">Incluye una variante de OKVIS2-X con cierre de lazo propio, añadida en esta etapa.</p>
+          </div>
+        </div>
+        <div>
+          <p class="stat__label">Cada combinación se mapeó con los 2 algoritmos:</p>
+          <div class="split-bar" style="margin-top: 8px">
+            <div class="split-bar__part" style="background: var(--color-band)"><span>RTAB-Map</span><strong>176</strong></div>
+            <div class="split-bar__part" style="background: var(--color-band-dark)"><span>OKVIS2-X</span><strong>176</strong></div>
+          </div>
+        </div>
+      </div>
+      <div class="stage__result">
+        <span class="stage__result-value">352</span>
+        <span class="stage__result-label">mapas 3D generados</span>
+      </div>
+    </article>
+
+    <div class="stage__arrow"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--color-band)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg></div>
+
+    <article class="stage">
+      <div class="stage__body">
+        <p class="eyebrow">Etapa 3 · Integración semántica</p>
+        <p class="stage__subtitle">Selección e integración de los sistemas con mejores resultados</p>
+        <div class="mini-card-grid">
+          <div class="mini-card">
+            <p class="mini-card__title">Odometría + mapa 3D</p>
+            <p class="mini-card__text">Las combinaciones mejor evaluadas en las etapas 1 y 2.</p>
+          </div>
+          <div class="mini-card">
+            <p class="mini-card__title">Identificación semántica DualMap</p>
+            <p class="mini-card__text">Algoritmo de identificación semántica global y local.</p>
+          </div>
+        </div>
+      </div>
+      <div class="stage__result">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+        <span class="stage__result-value stage__result-value--text">Tiempo real</span>
+        <span class="stage__result-label">sistema integrado en ejecución en línea</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- D. Entorno de Experimentos (contenido en js/data/content.js) -->
+  <section id="espacio" class="section">
+    <header class="section-header">
+      <p class="section-number">01</p>
+      <h2 class="section-title">Entorno de Experimentos</h2>
+      <p class="section-lead">Los recorridos se realizaron en tres espacios interiores con características distintas.</p>
+    </header>
+    <div id="env-box" class="env-box" data-i18n-skip></div>
+  </section>
+
+  <!-- E. Configuraciones de sensor -->
+  <section id="sensores" class="section">
+    <header class="section-header">
+      <p class="section-number">02</p>
+      <h2 class="section-title">Configuraciones de sensor</h2>
+      <p class="section-lead">Tres fuentes de profundidad sobre la misma plataforma y las mismas trayectorias, para aislar el efecto del sensor en cada modelo.</p>
+    </header>
+    <div class="card-grid">
+      <article class="card sensor-card" style="--sensor-color: var(--color-sensor-l515)">
+        <div class="sensor-card__bar"></div>
+        <div class="media media--contain sensor-card__photo sensor-card__photo--dark" data-src="assets/img/sensores/l515.jpg">Foto oficial de la L515</div>
+        <div class="sensor-card__body">
+          <h3 class="sensor-card__title">RealSense L515</h3>
+          <p class="sensor-card__mode">LiDAR de estado sólido (MEMS)</p>
+          <p class="sensor-card__text">Profundidad por tiempo de vuelo, alta densidad en interiores. Referencia de precisión geométrica.</p>
+          <ul class="sensor-card__links" aria-label="Información oficial">
+            <li><a class="sensor-card__link" href="https://dev.realsenseai.com/docs/lidar-camera-l515-datasheet/" target="_blank" rel="noopener">Datasheet <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li>
+          </ul>
+        </div>
+      </article>
+      <article class="card sensor-card" style="--sensor-color: var(--color-sensor-d435i-passive); --sensor-text-color: var(--color-sensor-d435i-passive-text)">
+        <div class="sensor-card__bar"></div>
+        <div class="media media--contain sensor-card__photo" data-src="assets/img/sensores/d435i.png">Foto oficial de la D435i</div>
+        <div class="sensor-card__body">
+          <h3 class="sensor-card__title">D435i · estéreo pasivo</h3>
+          <p class="sensor-card__mode">Emisor IR desactivado</p>
+          <p class="sensor-card__text">Profundidad solo por textura natural de la escena; evalúa la robustez en superficies poco texturizadas.</p>
+          <ul class="sensor-card__links" aria-label="Información oficial">
+            <li><a class="sensor-card__link" href="https://www.realsenseai.com/product-family/430-series/" target="_blank" rel="noopener">Página oficial <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li>
+            <li><a class="sensor-card__link" href="https://www.realsenseai.com/wp-content/uploads/2026/03/RealSense-D400-Series-Datasheet-Mar-2026.pdf" target="_blank" rel="noopener">Datasheet <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li>
+          </ul>
+        </div>
+      </article>
+      <article class="card sensor-card" style="--sensor-color: var(--color-sensor-d435i-active)">
+        <div class="sensor-card__bar"></div>
+        <div class="media media--contain sensor-card__photo" data-src="assets/img/sensores/d435i.png">Foto oficial de la D435i</div>
+        <div class="sensor-card__body">
+          <h3 class="sensor-card__title">D435i · estéreo activo</h3>
+          <p class="sensor-card__mode">Emisor IR (patrón proyectado) activado</p>
+          <p class="sensor-card__text">El patrón infrarrojo añade textura artificial y densifica la profundidad en paredes y suelos lisos.</p>
+          <ul class="sensor-card__links" aria-label="Información oficial">
+            <li><a class="sensor-card__link" href="https://www.realsenseai.com/product-family/430-series/" target="_blank" rel="noopener">Página oficial <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li>
+            <li><a class="sensor-card__link" href="https://www.realsenseai.com/wp-content/uploads/2026/03/RealSense-D400-Series-Datasheet-Mar-2026.pdf" target="_blank" rel="noopener">Datasheet <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></li>
+          </ul>
+        </div>
+      </article>
+    </div>
+    <p class="sensor-credit">Fotos de producto: RealSense, Inc. Enlaces a la documentación oficial del fabricante.</p>
+  </section>
+
+  <!-- F. Proceso metodológico (contenido en js/data/content.js). Oculto temporalmente: quitar "hidden" para mostrarlo. -->
+  <section id="metodologia" class="section" hidden>
+    <header class="section-header">
+      <p class="section-number">03</p>
+      <h2 class="section-title">Proceso metodológico</h2>
+      <p class="section-lead">Selecciona una etapa para ver qué se hizo, con qué herramientas y qué produce.</p>
+    </header>
+    <div id="method-steps" class="step-grid" data-i18n-skip></div>
+    <div id="method-detail" class="card step-detail" aria-live="polite" data-i18n-skip></div>
+  </section>
+
+  <!-- G. Resultados de odometría (datos en assets/data/odometria, generados con herramientas/exportar_odometria.py) -->
+  <section id="odometria" class="section">
+    <header class="section-header">
+      <p class="section-number">03 · Resultados</p>
+      <h2 class="section-title">Resultados de odometría</h2>
+      <p class="section-lead">Cada cámara recorrió los entornos varias veces. Elige la cámara, el entorno y el recorrido para ver el desplazamiento que estimó cada configuración de odometría, desde arriba y en altura.</p>
+    </header>
+    <div id="odometry-box" class="card odo-box" data-i18n-skip>
+      <p class="odo-status">Cargando resultados de odometría…</p>
+    </div>
+  </section>
+
+  <!-- H. Mapas 3D (datos en assets/data/mapas, generados con herramientas/exportar_mapas.py) -->
+  <section id="mapas" class="section">
+    <header class="section-header">
+      <p class="section-number">04 · Resultados</p>
+      <h2 class="section-title">Mapas 3D</h2>
+      <p class="section-lead">Mapas reconstruidos con la trayectoria que estimó cada odometría. Elige uno y explóralo: gíralo, recórrelo por dentro o sigue el camino que hizo el robot.</p>
+    </header>
+    <div id="maps-box" class="card odo-box" data-i18n-skip><p class="odo-status">Cargando mapas 3D…</p></div>
+  </section>
+
+  <!-- I. Resultados (tabla). Oculto temporalmente: sus resultados se presentan en G, H y la demo. -->
+  <section id="resultados" class="section" hidden>
+    <header class="section-header">
+      <p class="section-number">06</p>
+      <h2 class="section-title">Resultados</h2>
+      <p class="section-lead">Error absoluto de trayectoria (ATE RMSE, m) por modelo y sensor; menor es mejor.</p>
+    </header>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col" style="width: 28%">Modelo</th>
+            <th scope="col" style="width: 18%">L515</th>
+            <th scope="col" style="width: 18%">D435i pasivo</th>
+            <th scope="col" style="width: 18%">D435i activo</th>
+            <th scope="col" style="width: 18%">FPS medio</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">[Modelo A]</th><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td></tr>
+          <tr><th scope="row">[Modelo B]</th><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td></tr>
+          <tr><th scope="row">[Modelo C]</th><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="chart-grid">
+      <div class="media media--rounded" data-src="assets/img/resultados/trayectorias.png">Gráfica: trayectorias vs. ground truth</div>
+      <div class="media media--rounded" data-src="assets/img/resultados/error-fps.png">Gráfica: error vs. tiempo / FPS</div>
+    </div>
+  </section>
+
+  <!-- J. Demo -->
+  <section id="demo" class="section demo">
+    <header class="section-header">
+      <p class="section-number">05 · Resultados</p>
+      <h2 class="section-title">Demo en tiempo real</h2>
+      <p class="section-lead">Grabación del sistema reconstruyendo el entorno mientras la cámara se desplaza, con la configuración seleccionada como óptima.</p>
+    </header>
+    <div class="media media--dark media--rounded" data-src="assets/video/demo.mp4">Vídeo de la demo</div>
+  </section>
+
+  <!-- K. Conclusiones -->
+  <section id="conclusiones" class="section" style="padding-bottom: 24px">
+    <header class="section-header">
+      <p class="section-number">06</p>
+      <h2 class="section-title">Conclusiones</h2>
+    </header>
+    <div class="card-grid">
+      <div class="card conclusion">[Hallazgo 1: mejor combinación sensor + modelo]</div>
+      <div class="card conclusion">[Hallazgo 2: efecto del estéreo activo]</div>
+      <div class="card conclusion">[Hallazgo 3: viabilidad en tiempo real]</div>
+    </div>
+  </section>
+
+</main>
+
+<!-- L. Pie -->
+<footer>
+  <div class="logo-row container">
+    <div class="media media--contain" data-src="assets/img/logos/hcs.png">Logo HCS Laboratory</div>
+    <div class="media media--contain" data-src="assets/img/logos/ppgee-ufes.png">Logo PPGEE · UFES</div>
+    <div class="media media--contain" data-src="assets/img/logos/financiador.png">Logo financiador</div>
+    <div class="media media--contain" data-src="assets/img/logos/adicional.png">Logo adicional</div>
+  </div>
+  <div class="footer-band">
+    <div class="footer-band__inner container">
+      <div class="footer-band__column">
+        <span><strong>Autores:</strong> Elio Triana, Fabiana Machado, Gabriel Castro, Marcio Bezerra</span>
+        <span><strong>Orientadores:</strong> Anselmo Frizera, Mario Fernandez</span>
+      </div>
+      <div class="footer-band__column footer-band__column--end">
+        <span>2026</span>
+        <span>Código y repositorio: [pendiente]</span>
+      </div>
     </div>
   </div>
+</footer>
 
-  <div id="status">Cargando mapa...</div>
-  <div id="hint">1 dedo: rotar · 2 dedos: mover · pellizcar: zoom</div>
-
-  <div id="walk-ui">
-    <div id="joystick-zone"><div id="joystick-knob"></div></div>
-    <div class="height-btns">
-      <button id="up-btn" aria-label="Subir">▲</button>
-      <button id="down-btn" aria-label="Bajar">▼</button>
-    </div>
-  </div>
-
-  <script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-    import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-    import { PCDLoader } from 'three/addons/loaders/PCDLoader.js';
-    import { PLYLoader } from 'three/addons/loaders/PLYLoader.js';
-
-    // === MAPAS DISPONIBLES ===
-    const PRESETS = {
-      model_1: {
-        url: './models/model_1.ply',
-        ext: 'ply',
-        rotationX: -Math.PI / 2, // Convierte Z-up (ROS / RTAB-Map) a Y-up (Three.js)
-        isInterior: false,
-        pointSize: 0.025
-      },
-      model_corredor: {
-        url: './models/model_corredor.ply',
-        ext: 'ply',
-        rotationX: -Math.PI / 2, // Convierte Z-up (ROS / RTAB-Map) a Y-up (Three.js)
-        isInterior: false,
-        pointSize: 0.025
-      },
-      zaghetto: {
-        url: 'https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/pcd/binary/Zaghetto.pcd',
-        ext: 'pcd',
-        rotationX: Math.PI,      // Corrige convención de cámara (común en ROS/OpenCV)
-        isInterior: false,
-        pointSize: 0.015
-      },
-      sponza: {
-        url: 'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/Sponza/glTF/Sponza.gltf',
-        ext: 'gltf',
-        rotationX: 0,
-        isInterior: true
-      }
-    };
-
-    // Escena y renderizador
-    const canvas = document.getElementById('app');
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x11161d);
-
-    const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.01, 500);
-    const controls = new OrbitControls(camera, canvas);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.08;
-
-    // Luces para mallas (.glb / .gltf / .ply)
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.3));
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.6);
-    dirLight.position.set(10, 20, 10);
-    scene.add(dirLight);
-
-    // Loaders (con soporte Draco para .glb comprimidos desde Blender)
-    const dracoLoader = new DRACOLoader();
-    dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/');
-    const gltfLoader = new GLTFLoader();
-    gltfLoader.setDRACOLoader(dracoLoader);
-    const pcdLoader = new PCDLoader();
-    const plyLoader = new PLYLoader();
-
-    // Referencias UI
-    const statusEl = document.getElementById('status');
-    const hintEl = document.getElementById('hint');
-    const presetSelect = document.getElementById('preset-select');
-    const modeBtn = document.getElementById('mode-btn');
-    const resetBtn = document.getElementById('reset-btn');
-    const fileInput = document.getElementById('file-input');
-    const pointControls = document.getElementById('point-controls');
-    const pointSizeInput = document.getElementById('point-size');
-    const walkUI = document.getElementById('walk-ui');
-    const joyZone = document.getElementById('joystick-zone');
-    const joyKnob = document.getElementById('joystick-knob');
-    const upBtn = document.getElementById('up-btn');
-    const downBtn = document.getElementById('down-btn');
-
-    let currentObject = null;
-    let activePointsMaterial = null;
-    let sceneSize = 5;
-    let lastInterior = false;
-    let walkMode = false;
-    let yaw = 0, pitch = 0;
-
-    function setStatus(msg) {
-      statusEl.textContent = msg;
-      statusEl.classList.toggle('hidden', !msg);
-    }
-
-    function clearCurrent() {
-      if (!currentObject) return;
-      scene.remove(currentObject);
-      currentObject.traverse((child) => {
-        if (child.geometry) child.geometry.dispose();
-        if (child.material) {
-          const mats = Array.isArray(child.material) ? child.material : [child.material];
-          mats.forEach((m) => m.dispose());
-        }
-      });
-      currentObject = null;
-      activePointsMaterial = null;
-      pointControls.style.display = 'none';
-    }
-
-    function frameObject(obj, isInterior) {
-      const box = new THREE.Box3().setFromObject(obj);
-      const center = box.getCenter(new THREE.Vector3());
-      const size = box.getSize(new THREE.Vector3());
-      obj.position.sub(center); // Centra el mapa en (0, 0, 0)
-
-      sceneSize = Math.max(size.x, size.y, size.z) || 1;
-      camera.near = Math.max(sceneSize / 2000, 0.005);
-      camera.far = Math.max(sceneSize * 20, 200);
-      camera.updateProjectionMatrix();
-
-      if (isInterior) {
-        camera.position.set(0, -size.y * 0.25, 0);
-        controls.target.set(1, -size.y * 0.25, 0);
-      } else {
-        camera.position.set(sceneSize * 0.75, sceneSize * 0.45, sceneSize * 0.75);
-        controls.target.set(0, 0, 0);
-      }
-      controls.update();
-
-      const euler = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ');
-      yaw = euler.y;
-      pitch = euler.x;
-    }
-
-    function onProgress(xhr) {
-      if (xhr.total) {
-        const pct = Math.min(100, Math.round((xhr.loaded / xhr.total) * 100));
-        setStatus(`Cargando mapa... ${pct}%`);
-      }
-    }
-
-    function onError(err) {
-      console.error(err);
-      setStatus('Error al cargar el mapa. Revisa tu conexión o el formato del archivo.');
-    }
-
-    function setupPointsMaterial(points) {
-      const hasColor = Boolean(points.geometry.getAttribute('color'));
-      points.material.size = parseFloat(pointSizeInput.value);
-      points.material.sizeAttenuation = true;
-      points.material.vertexColors = hasColor;
-      if (!hasColor) points.material.color.setHex(0x38bdf8);
-      activePointsMaterial = points.material;
-      pointControls.style.display = 'flex';
-    }
-
-    function loadMap({ url, ext, rotationX = 0, isInterior = false, pointSize }) {
-      clearCurrent();
-      lastInterior = isInterior;
-      if (pointSize !== undefined) pointSizeInput.value = String(pointSize);
-      setStatus('Cargando mapa...');
-
-      const finalize = (obj) => {
-        if (rotationX) obj.rotation.x = rotationX;
-        scene.add(obj);
-        currentObject = obj;
-        frameObject(obj, isInterior);
-        setStatus('');
-      };
-
-      if (ext === 'pcd') {
-        pcdLoader.load(url, (points) => {
-          setupPointsMaterial(points);
-          finalize(points);
-        }, onProgress, onError);
-      } else if (ext === 'ply') {
-        plyLoader.load(url, (geometry) => {
-          const hasColor = Boolean(geometry.getAttribute('color'));
-          if (geometry.index && geometry.index.count > 0) {
-            geometry.computeVertexNormals();
-            const mat = new THREE.MeshStandardMaterial({ vertexColors: hasColor, roughness: 0.85 });
-            finalize(new THREE.Mesh(geometry, mat));
-          } else {
-            const mat = new THREE.PointsMaterial({ size: parseFloat(pointSizeInput.value), vertexColors: hasColor });
-            const points = new THREE.Points(geometry, mat);
-            setupPointsMaterial(points);
-            finalize(points);
-          }
-        }, onProgress, onError);
-      } else {
-        gltfLoader.load(url, (gltf) => finalize(gltf.scene), onProgress, onError);
-      }
-    }
-
-    // Cambiar modo Órbita / Caminar
-    function setWalkMode(enabled) {
-      walkMode = enabled;
-      controls.enabled = !enabled;
-      modeBtn.classList.toggle('active', enabled);
-      modeBtn.textContent = enabled ? 'Modo: Caminar' : 'Modo: Órbita';
-      walkUI.classList.toggle('visible', enabled);
-      hintEl.textContent = enabled
-        ? 'Joystick: caminar · arrastrar pantalla: mirar'
-        : '1 dedo: rotar · 2 dedos: mover · pellizcar: zoom';
-
-      if (enabled) {
-        const euler = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ');
-        yaw = euler.y;
-        pitch = euler.x;
-      } else {
-        const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
-        controls.target.copy(camera.position).addScaledVector(dir, sceneSize * 0.2);
-        controls.update();
-      }
-    }
-
-    modeBtn.addEventListener('click', () => setWalkMode(!walkMode));
-    resetBtn.addEventListener('click', () => currentObject && frameObject(currentObject, lastInterior));
-    presetSelect.addEventListener('change', () => loadMap(PRESETS[presetSelect.value]));
-    pointSizeInput.addEventListener('input', () => {
-      if (activePointsMaterial) activePointsMaterial.size = parseFloat(pointSizeInput.value);
-    });
-
-    fileInput.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const ext = file.name.split('.').pop().toLowerCase();
-      const url = URL.createObjectURL(file);
-      loadMap({ url, ext, rotationX: 0, isInterior: false });
-    });
-
-    // === Controles de movimiento (Joystick táctil + Teclado WASD) ===
-    let joyId = null, moveX = 0, moveY = 0, moveZ = 0;
-    const maxRadius = 40;
-
-    function updateJoystick(clientX, clientY) {
-      const rect = joyZone.getBoundingClientRect();
-      const dx = clientX - (rect.left + rect.width / 2);
-      const dy = clientY - (rect.top + rect.height / 2);
-      const dist = Math.hypot(dx, dy);
-      const clamped = Math.min(dist, maxRadius);
-      const angle = Math.atan2(dy, dx);
-      const x = Math.cos(angle) * clamped;
-      const y = Math.sin(angle) * clamped;
-      joyKnob.style.transform = `translate(${x}px, ${y}px)`;
-      moveX = x / maxRadius;
-      moveY = -y / maxRadius;
-    }
-
-    joyZone.addEventListener('touchstart', (e) => {
-      const t = e.changedTouches[0];
-      joyId = t.identifier;
-      updateJoystick(t.clientX, t.clientY);
-    });
-    joyZone.addEventListener('touchmove', (e) => {
-      for (const t of e.changedTouches) {
-        if (t.identifier === joyId) updateJoystick(t.clientX, t.clientY);
-      }
-    });
-    const resetJoy = (e) => {
-      for (const t of e.changedTouches) {
-        if (t.identifier === joyId) {
-          joyId = null; moveX = 0; moveY = 0;
-          joyKnob.style.transform = 'translate(0, 0)';
-        }
-      }
-    };
-    joyZone.addEventListener('touchend', resetJoy);
-    joyZone.addEventListener('touchcancel', resetJoy);
-
-    // Mirar alrededor arrastrando pantalla (táctil y mouse)
-    let lookId = null, lastX = 0, lastY = 0, mouseLooking = false;
-    canvas.addEventListener('touchstart', (e) => {
-      if (!walkMode || lookId !== null) return;
-      const t = e.changedTouches[0];
-      lookId = t.identifier; lastX = t.clientX; lastY = t.clientY;
-    });
-    canvas.addEventListener('touchmove', (e) => {
-      if (!walkMode) return;
-      for (const t of e.changedTouches) {
-        if (t.identifier === lookId) {
-          yaw -= (t.clientX - lastX) * 0.0045;
-          pitch = Math.max(-1.45, Math.min(1.45, pitch - (t.clientY - lastY) * 0.0045));
-          lastX = t.clientX; lastY = t.clientY;
-        }
-      }
-    });
-    canvas.addEventListener('touchend', (e) => {
-      for (const t of e.changedTouches) if (t.identifier === lookId) lookId = null;
-    });
-    canvas.addEventListener('mousedown', (e) => {
-      if (!walkMode) return;
-      mouseLooking = true; lastX = e.clientX; lastY = e.clientY;
-    });
-    window.addEventListener('mousemove', (e) => {
-      if (!walkMode || !mouseLooking) return;
-      yaw -= (e.clientX - lastX) * 0.0035;
-      pitch = Math.max(-1.45, Math.min(1.45, pitch - (e.clientY - lastY) * 0.0035));
-      lastX = e.clientX; lastY = e.clientY;
-    });
-    window.addEventListener('mouseup', () => { mouseLooking = false; });
-
-    // Botones subir / bajar
-    const bindHold = (el, val) => {
-      el.addEventListener('pointerdown', () => { moveZ = val; });
-      el.addEventListener('pointerup', () => { moveZ = 0; });
-      el.addEventListener('pointerleave', () => { moveZ = 0; });
-    };
-    bindHold(upBtn, 1);
-    bindHold(downBtn, -1);
-
-    // Teclado PC
-    const keys = {};
-    window.addEventListener('keydown', (e) => { keys[e.code] = true; });
-    window.addEventListener('keyup', (e) => { keys[e.code] = false; });
-
-    // Bucle de renderizado
-    const clock = new THREE.Clock();
-    const forward = new THREE.Vector3();
-    const right = new THREE.Vector3();
-    const euler = new THREE.Euler(0, 0, 0, 'YXZ');
-
-    function animate() {
-      requestAnimationFrame(animate);
-      const dt = Math.min(clock.getDelta(), 0.05);
-
-      if (walkMode) {
-        euler.set(pitch, yaw, 0, 'YXZ');
-        camera.quaternion.setFromEuler(euler);
-
-        const kx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
-        const ky = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
-        const kz = (keys.KeyE ? 1 : 0) - (keys.KeyQ ? 1 : 0);
-
-        const speed = sceneSize * 0.25 * dt;
-        forward.set(-Math.sin(yaw), 0, -Math.cos(yaw));
-        right.set(Math.cos(yaw), 0, -Math.sin(yaw));
-
-        camera.position.addScaledVector(forward, (moveY + ky) * speed);
-        camera.position.addScaledVector(right, (moveX + kx) * speed);
-        camera.position.y += (moveZ + kz) * speed * 0.7;
-      } else {
-        controls.update();
-      }
-      renderer.render(scene, camera);
-    }
-
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-
-    // Carga inicial
-    loadMap(PRESETS.model_1);
-    animate();
-  </script>
 </body>
 </html>

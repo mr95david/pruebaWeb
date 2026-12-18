@@ -1,0 +1,263 @@
+{
+ "mapas": [
+  {
+   "id": "malla__l515__kiss_icp__laboratorio",
+   "tipo": "malla",
+   "camara": "L515",
+   "entorno": "laboratorio",
+   "entorno_nombre": "Laboratorio",
+   "configuracion": "KISS-ICP",
+   "recorrido": "l515_test_cuadrado_doble_value_3",
+   "mb": 15.6,
+   "largo_m": 61.5,
+   "duracion_s": 324,
+   "grupo_alineacion": "",
+   "alineacion_ros": null
+  },
+  {
+   "id": "malla__d435i_no_estereo__rtabmap_rgbd_grabada__laboratorio",
+   "tipo": "malla",
+   "camara": "D435i no estéreo",
+   "entorno": "laboratorio",
+   "entorno_nombre": "Laboratorio",
+   "configuracion": "RTAB-Map RGB-D (grabada)",
+   "recorrido": "d435i_test_cuadrado_doble_value_3",
+   "mb": 15.6,
+   "largo_m": 55.1,
+   "duracion_s": 315,
+   "grupo_alineacion": "",
+   "alineacion_ros": null
+  },
+  {
+   "id": "malla__d435i_estereo__okvis2x_estereo_imu__laboratorio",
+   "tipo": "malla",
+   "camara": "D435i estéreo",
+   "entorno": "laboratorio",
+   "entorno_nombre": "Laboratorio",
+   "configuracion": "OKVIS2-X estéreo + IMU",
+   "recorrido": "d435i_test_laboratorio_cuadrado_doble_3",
+   "mb": 17.1,
+   "largo_m": 34.9,
+   "duracion_s": 357,
+   "grupo_alineacion": "",
+   "alineacion_ros": null
+  },
+  {
+   "id": "malla__d435i_estereo__okvis2x_estereo_imu__corredor",
+   "tipo": "malla",
+   "camara": "D435i estéreo",
+   "entorno": "corredor",
+   "entorno_nombre": "Corredor",
+   "configuracion": "OKVIS2-X estéreo + IMU",
+   "recorrido": "d435i_test_corredor_2",
+   "mb": 21.1,
+   "largo_m": 122.4,
+   "duracion_s": 410,
+   "grupo_alineacion": "D435i_estereo__okvis2x_estereo_imu__corredor__d435i_test_corredor_2__okvis_malla.glb",
+   "alineacion_ros": {
+    "yaw_grados": 0.0,
+    "t": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "malla__d435i_estereo__okvis2x_estereo_imu_cierre_lazo__corredor",
+   "tipo": "malla",
+   "camara": "D435i estéreo",
+   "entorno": "corredor",
+   "entorno_nombre": "Corredor",
+   "configuracion": "OKVIS2-X estéreo + IMU con cierre de lazo",
+   "recorrido": "d435i_test_corredor_2",
+   "mb": 21.1,
+   "largo_m": 104.6,
+   "duracion_s": 410,
+   "grupo_alineacion": "D435i_estereo__okvis2x_estereo_imu__corredor__d435i_test_corredor_2__okvis_malla.glb",
+   "alineacion_ros": {
+    "yaw_grados": -0.089,
+    "t": [
+     -0.0073,
+     -0.0001,
+     -0.0059
+    ]
+   }
+  },
+  {
+   "id": "malla__d435i_estereo__openvio_estereo_imu__corredor",
+   "tipo": "malla",
+   "camara": "D435i estéreo",
+   "entorno": "corredor",
+   "entorno_nombre": "Corredor",
+   "configuracion": "OpenVIO estéreo + IMU",
+   "recorrido": "d435i_test_corredor_2",
+   "mb": 21.7,
+   "largo_m": 97.8,
+   "duracion_s": 385,
+   "grupo_alineacion": "D435i_estereo__okvis2x_estereo_imu__corredor__d435i_test_corredor_2__okvis_malla.glb",
+   "alineacion_ros": {
+    "yaw_grados": 89.694,
+    "t": [
+     -0.0597,
+     -0.0033,
+     0.0196
+    ]
+   }
+  },
+  {
+   "id": "malla__d435i_estereo__rtabmap_estereo__corredor",
+   "tipo": "malla",
+   "camara": "D435i estéreo",
+   "entorno": "corredor",
+   "entorno_nombre": "Corredor",
+   "configuracion": "RTAB-Map estéreo",
+   "recorrido": "d435i_test_corredor_2",
+   "mb": 21.6,
+   "largo_m": 149.5,
+   "duracion_s": 410,
+   "grupo_alineacion": "D435i_estereo__okvis2x_estereo_imu__corredor__d435i_test_corredor_2__okvis_malla.glb",
+   "alineacion_ros": {
+    "yaw_grados": 90.619,
+    "t": [
+     -0.0125,
+     0.013,
+     -0.0159
+    ]
+   }
+  },
+  {
+   "id": "malla__d435i_estereo__rtabmap_estereo_imu__corredor",
+   "tipo": "malla",
+   "camara": "D435i estéreo",
+   "entorno": "corredor",
+   "entorno_nombre": "Corredor",
+   "configuracion": "RTAB-Map estéreo + IMU",
+   "recorrido": "d435i_test_corredor_2",
+   "mb": 21.7,
+   "largo_m": 144.4,
+   "duracion_s": 410,
+   "grupo_alineacion": "D435i_estereo__okvis2x_estereo_imu__corredor__d435i_test_corredor_2__okvis_malla.glb",
+   "alineacion_ros": {
+    "yaw_grados": 90.519,
+    "t": [
+     -0.0073,
+     0.0139,
+     -0.0102
+    ]
+   }
+  },
+  {
+   "id": "nube__l515__kiss_icp__laboratorio",
+   "tipo": "nube",
+   "camara": "L515",
+   "entorno": "laboratorio",
+   "entorno_nombre": "Laboratorio",
+   "configuracion": "KISS-ICP",
+   "recorrido": "l515_test_cuadrado_doble_value_3",
+   "mb": 6.7,
+   "largo_m": 24.6,
+   "duracion_s": 316,
+   "grupo_alineacion": "",
+   "alineacion_ros": null
+  },
+  {
+   "id": "nube__d435i_no_estereo__rtabmap_rgbd_grabada__laboratorio",
+   "tipo": "nube",
+   "camara": "D435i no estéreo",
+   "entorno": "laboratorio",
+   "entorno_nombre": "Laboratorio",
+   "configuracion": "RTAB-Map RGB-D (grabada)",
+   "recorrido": "d435i_test_cuadrado_doble_value_3",
+   "mb": 18.8,
+   "largo_m": 28.3,
+   "duracion_s": 309,
+   "grupo_alineacion": "",
+   "alineacion_ros": null
+  },
+  {
+   "id": "nube__d435i_estereo__okvis2x_estereo_imu__laboratorio",
+   "tipo": "nube",
+   "camara": "D435i estéreo",
+   "entorno": "laboratorio",
+   "entorno_nombre": "Laboratorio",
+   "configuracion": "OKVIS2-X estéreo + IMU",
+   "recorrido": "d435i_test_laboratorio_cuadrado_doble_3",
+   "mb": 20.3,
+   "largo_m": 24.8,
+   "duracion_s": 350,
+   "grupo_alineacion": "",
+   "alineacion_ros": null
+  },
+  {
+   "id": "nube__l515__kiss_icp__sala_de_reuniones",
+   "tipo": "nube",
+   "camara": "L515",
+   "entorno": "sala_de_reuniones",
+   "entorno_nombre": "Sala de Reuniones",
+   "configuracion": "KISS-ICP",
+   "recorrido": "l515_test_salon_ele_1",
+   "mb": 5.5,
+   "largo_m": 17.4,
+   "duracion_s": 197,
+   "grupo_alineacion": "",
+   "alineacion_ros": null
+  },
+  {
+   "id": "nube__l515__kiss_icp_ekf__corredor",
+   "tipo": "nube",
+   "camara": "L515",
+   "entorno": "corredor",
+   "entorno_nombre": "Corredor",
+   "configuracion": "KISS-ICP + IMU (EKF)",
+   "recorrido": "l515_corredor_1_largo",
+   "mb": 23.7,
+   "largo_m": 93.1,
+   "duracion_s": 405,
+   "grupo_alineacion": "",
+   "alineacion_ros": null
+  },
+  {
+   "id": "nube__d435i_no_estereo__rtabmap_rgbd_grabada__sala_de_reuniones",
+   "tipo": "nube",
+   "camara": "D435i no estéreo",
+   "entorno": "sala_de_reuniones",
+   "entorno_nombre": "Sala de Reuniones",
+   "configuracion": "RTAB-Map RGB-D (grabada)",
+   "recorrido": "d435i_test_salon_ele_1",
+   "mb": 9.4,
+   "largo_m": 13.7,
+   "duracion_s": 192,
+   "grupo_alineacion": "",
+   "alineacion_ros": null
+  },
+  {
+   "id": "nube__d435i_no_estereo__rtabmap_rgbd_grabada__corredor",
+   "tipo": "nube",
+   "camara": "D435i no estéreo",
+   "entorno": "corredor",
+   "entorno_nombre": "Corredor",
+   "configuracion": "RTAB-Map RGB-D (grabada)",
+   "recorrido": "d435i_test_corredor_2",
+   "mb": 18.4,
+   "largo_m": 109.3,
+   "duracion_s": 444,
+   "grupo_alineacion": "",
+   "alineacion_ros": null
+  },
+  {
+   "id": "nube__d435i_estereo__okvis2x_estereo_imu__corredor",
+   "tipo": "nube",
+   "camara": "D435i estéreo",
+   "entorno": "corredor",
+   "entorno_nombre": "Corredor",
+   "configuracion": "OKVIS2-X estéreo + IMU",
+   "recorrido": "d435i_test_corredor_2",
+   "mb": 22.4,
+   "largo_m": 97.8,
+   "duracion_s": 404,
+   "grupo_alineacion": "",
+   "alineacion_ros": null
+  }
+ ]
+}

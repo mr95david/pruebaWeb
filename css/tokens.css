@@ -1,0 +1,44 @@
+/* Design tokens: the only place where colors, fonts and sizes are defined. */
+:root {
+  /* Theme colors (taken from the HCS presentation theme) */
+  --color-ink: #1A403C;
+  --color-ink-strong: #16302D;
+  --color-text: #2E3F3C;
+  --color-muted: #40605C;
+  --color-band: #557370;
+  --color-band-dark: #2E5A54;
+  --color-border: #D7DEDD;
+  --color-border-soft: #E5EAE9;
+  --color-surface: #FFFFFF;
+  --color-surface-alt: #F4F7F6;
+  --color-tint: #EEF2F1;
+  --color-placeholder: #E5EAE9;
+  --color-outline: #8C9F9D;
+  --color-on-dark: #FFFFFF;
+  --color-on-dark-muted: #D7DEDD;
+
+  /* One color per sensor configuration */
+  --color-sensor-l515: #1D4ED8;
+  --color-sensor-d435i-passive: #C2410C;
+  --color-sensor-d435i-passive-text: #B03A0A;
+  --color-sensor-d435i-active: #0F766E;
+
+  /* Typography (Bahnschrift is used where installed, Barlow elsewhere) */
+  --font-body: Barlow, Bahnschrift, system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', Bahnschrift, sans-serif;
+
+  /* Layout */
+  --container-width: 1200px;
+  --container-padding: 32px;
+  --section-gap: 28px;
+
+  /* Radii */
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-pill: 999px;
+
+  /* Minimum touch target */
+  --touch-target: 44px;
+}

@@ -1,0 +1,540 @@
+{
+ "camaras": [
+  {
+   "id": "l515",
+   "nombre": "L515",
+   "configuraciones": [
+    {
+     "id": "rtabmap_rgbd_grabada",
+     "nombre": "RTAB-Map RGB-D (grabada)"
+    },
+    {
+     "id": "kiss_icp",
+     "nombre": "KISS-ICP"
+    },
+    {
+     "id": "kiss_icp_ekf",
+     "nombre": "KISS-ICP + IMU (EKF)"
+    },
+    {
+     "id": "rf2o",
+     "nombre": "rf2o"
+    },
+    {
+     "id": "rf2o_ekf",
+     "nombre": "rf2o + IMU (EKF)"
+    },
+    {
+     "id": "okvis2x_rgbd_imu",
+     "nombre": "OKVIS2-X RGB-D + IMU"
+    }
+   ],
+   "entornos": [
+    {
+     "id": "laboratorio",
+     "nombre": "Laboratorio",
+     "recorridos": [
+      {
+       "id": "l515_test_lineal_value_1",
+       "tipo": "Lineal",
+       "numero": "1",
+       "archivo": "l515/l515_test_lineal_value_1.json"
+      },
+      {
+       "id": "l515_test_lineal_value_2",
+       "tipo": "Lineal",
+       "numero": "2",
+       "archivo": "l515/l515_test_lineal_value_2.json"
+      },
+      {
+       "id": "l515_test_lineal_value_3",
+       "tipo": "Lineal",
+       "numero": "3",
+       "archivo": "l515/l515_test_lineal_value_3.json"
+      },
+      {
+       "id": "l515_test_lineal_value_4",
+       "tipo": "Lineal",
+       "numero": "4",
+       "archivo": "l515/l515_test_lineal_value_4.json"
+      },
+      {
+       "id": "l515_test_cuadrado_value_1",
+       "tipo": "Cuadrado",
+       "numero": "1",
+       "archivo": "l515/l515_test_cuadrado_value_1.json"
+      },
+      {
+       "id": "l515_test_cuadrado_value_2",
+       "tipo": "Cuadrado",
+       "numero": "2",
+       "archivo": "l515/l515_test_cuadrado_value_2.json"
+      },
+      {
+       "id": "l515_test_cuadrado_value_3",
+       "tipo": "Cuadrado",
+       "numero": "3",
+       "archivo": "l515/l515_test_cuadrado_value_3.json"
+      },
+      {
+       "id": "l515_test_cuadrado_value_4",
+       "tipo": "Cuadrado",
+       "numero": "4",
+       "archivo": "l515/l515_test_cuadrado_value_4.json"
+      },
+      {
+       "id": "l515_test_cuadrado_doble_value_1",
+       "tipo": "Cuadrado doble",
+       "numero": "1",
+       "archivo": "l515/l515_test_cuadrado_doble_value_1.json"
+      },
+      {
+       "id": "l515_test_cuadrado_doble_value_2",
+       "tipo": "Cuadrado doble",
+       "numero": "2",
+       "archivo": "l515/l515_test_cuadrado_doble_value_2.json"
+      },
+      {
+       "id": "l515_test_cuadrado_doble_value_3",
+       "tipo": "Cuadrado doble",
+       "numero": "3",
+       "archivo": "l515/l515_test_cuadrado_doble_value_3.json"
+      },
+      {
+       "id": "l515_test_cuadrado_doble_value_4--topics",
+       "tipo": "Cuadrado doble",
+       "numero": "4",
+       "archivo": "l515/l515_test_cuadrado_doble_value_4--topics.json"
+      }
+     ]
+    },
+    {
+     "id": "sala_de_reuniones",
+     "nombre": "Sala de Reuniones",
+     "recorridos": [
+      {
+       "id": "l515_test_salon_cuadrado_linea_1",
+       "tipo": "Línea",
+       "numero": "1",
+       "archivo": "l515/l515_test_salon_cuadrado_linea_1.json"
+      },
+      {
+       "id": "l515_test_salon_cuadrado_linea_2",
+       "tipo": "Línea",
+       "numero": "2",
+       "archivo": "l515/l515_test_salon_cuadrado_linea_2.json"
+      },
+      {
+       "id": "l515_test_salon_cuadrado_linea_3",
+       "tipo": "Línea",
+       "numero": "3",
+       "archivo": "l515/l515_test_salon_cuadrado_linea_3.json"
+      },
+      {
+       "id": "l515_test_salon_cuadrado_linea_4",
+       "tipo": "Línea",
+       "numero": "4",
+       "archivo": "l515/l515_test_salon_cuadrado_linea_4.json"
+      },
+      {
+       "id": "l515_test_salon_ele_1",
+       "tipo": "Ele",
+       "numero": "1",
+       "archivo": "l515/l515_test_salon_ele_1.json"
+      },
+      {
+       "id": "l515_test_salon_ele_2",
+       "tipo": "Ele",
+       "numero": "2",
+       "archivo": "l515/l515_test_salon_ele_2.json"
+      },
+      {
+       "id": "l515_test_salon_ele_3",
+       "tipo": "Ele",
+       "numero": "3",
+       "archivo": "l515/l515_test_salon_ele_3.json"
+      },
+      {
+       "id": "l515_test_salon_ele_4",
+       "tipo": "Ele",
+       "numero": "4",
+       "archivo": "l515/l515_test_salon_ele_4.json"
+      }
+     ]
+    },
+    {
+     "id": "corredor",
+     "nombre": "Corredor",
+     "recorridos": [
+      {
+       "id": "l515_corredor_1_largo",
+       "tipo": "Ida y vuelta",
+       "numero": "1",
+       "archivo": "l515/l515_corredor_1_largo.json"
+      },
+      {
+       "id": "l515_corredor_1_corto",
+       "tipo": "Ida y vuelta",
+       "numero": "1 corto",
+       "archivo": "l515/l515_corredor_1_corto.json"
+      },
+      {
+       "id": "l515_corredor_test_1",
+       "tipo": "Ida y vuelta",
+       "numero": "2",
+       "archivo": "l515/l515_corredor_test_1.json"
+      },
+      {
+       "id": "l515_corredor_test_2",
+       "tipo": "Ida y vuelta",
+       "numero": "3",
+       "archivo": "l515/l515_corredor_test_2.json"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d435i-no-estereo",
+   "nombre": "D435i no estéreo",
+   "configuraciones": [
+    {
+     "id": "rtabmap_rgbd_grabada",
+     "nombre": "RTAB-Map RGB-D (grabada)"
+    },
+    {
+     "id": "kiss_icp",
+     "nombre": "KISS-ICP"
+    },
+    {
+     "id": "kiss_icp_ekf",
+     "nombre": "KISS-ICP + IMU (EKF)"
+    },
+    {
+     "id": "rf2o",
+     "nombre": "rf2o"
+    },
+    {
+     "id": "rf2o_ekf",
+     "nombre": "rf2o + IMU (EKF)"
+    },
+    {
+     "id": "okvis2x_mono_imu",
+     "nombre": "OKVIS2-X mono + IMU"
+    },
+    {
+     "id": "openvio_mono_imu",
+     "nombre": "OpenVIO mono + IMU"
+    },
+    {
+     "id": "openvins_mono_imu",
+     "nombre": "OpenVINS mono + IMU"
+    }
+   ],
+   "entornos": [
+    {
+     "id": "laboratorio",
+     "nombre": "Laboratorio",
+     "recorridos": [
+      {
+       "id": "d435i_test_lineal_value_1",
+       "tipo": "Lineal",
+       "numero": "1",
+       "archivo": "d435i-no-estereo/d435i_test_lineal_value_1.json"
+      },
+      {
+       "id": "d435i_test_lineal_value_2",
+       "tipo": "Lineal",
+       "numero": "2",
+       "archivo": "d435i-no-estereo/d435i_test_lineal_value_2.json"
+      },
+      {
+       "id": "d435i_test_lineal_value_3",
+       "tipo": "Lineal",
+       "numero": "3",
+       "archivo": "d435i-no-estereo/d435i_test_lineal_value_3.json"
+      },
+      {
+       "id": "d435i_test_lineal_value_4",
+       "tipo": "Lineal",
+       "numero": "4",
+       "archivo": "d435i-no-estereo/d435i_test_lineal_value_4.json"
+      },
+      {
+       "id": "d435i_test_cuadrado_value_1",
+       "tipo": "Cuadrado",
+       "numero": "1",
+       "archivo": "d435i-no-estereo/d435i_test_cuadrado_value_1.json"
+      },
+      {
+       "id": "d435i_test_cuadrado_value_2",
+       "tipo": "Cuadrado",
+       "numero": "2",
+       "archivo": "d435i-no-estereo/d435i_test_cuadrado_value_2.json"
+      },
+      {
+       "id": "d435i_test_cuadrado_value_3",
+       "tipo": "Cuadrado",
+       "numero": "3",
+       "archivo": "d435i-no-estereo/d435i_test_cuadrado_value_3.json"
+      },
+      {
+       "id": "d435i_test_cuadrado_value_4",
+       "tipo": "Cuadrado",
+       "numero": "4",
+       "archivo": "d435i-no-estereo/d435i_test_cuadrado_value_4.json"
+      },
+      {
+       "id": "d435i_test_cuadrado_doble_value_1",
+       "tipo": "Cuadrado doble",
+       "numero": "1",
+       "archivo": "d435i-no-estereo/d435i_test_cuadrado_doble_value_1.json"
+      },
+      {
+       "id": "d435i_test_cuadrado_doble_value_2",
+       "tipo": "Cuadrado doble",
+       "numero": "2",
+       "archivo": "d435i-no-estereo/d435i_test_cuadrado_doble_value_2.json"
+      },
+      {
+       "id": "d435i_test_cuadrado_doble_value_3",
+       "tipo": "Cuadrado doble",
+       "numero": "3",
+       "archivo": "d435i-no-estereo/d435i_test_cuadrado_doble_value_3.json"
+      },
+      {
+       "id": "d435i_test_cuadrado_doble_value_4",
+       "tipo": "Cuadrado doble",
+       "numero": "4",
+       "archivo": "d435i-no-estereo/d435i_test_cuadrado_doble_value_4.json"
+      }
+     ]
+    },
+    {
+     "id": "sala_de_reuniones",
+     "nombre": "Sala de Reuniones",
+     "recorridos": [
+      {
+       "id": "d435i_test_salon_linea",
+       "tipo": "Línea",
+       "numero": "1",
+       "archivo": "d435i-no-estereo/d435i_test_salon_linea.json"
+      },
+      {
+       "id": "d435i_test_salon_linea_2",
+       "tipo": "Línea",
+       "numero": "2",
+       "archivo": "d435i-no-estereo/d435i_test_salon_linea_2.json"
+      },
+      {
+       "id": "d435i_test_salon_linea_3",
+       "tipo": "Línea",
+       "numero": "3",
+       "archivo": "d435i-no-estereo/d435i_test_salon_linea_3.json"
+      },
+      {
+       "id": "d435i_test_salon_linea_4",
+       "tipo": "Línea",
+       "numero": "4",
+       "archivo": "d435i-no-estereo/d435i_test_salon_linea_4.json"
+      },
+      {
+       "id": "d435i_test_salon_ele_1",
+       "tipo": "Ele",
+       "numero": "1",
+       "archivo": "d435i-no-estereo/d435i_test_salon_ele_1.json"
+      },
+      {
+       "id": "d435i_test_salon_ele_2",
+       "tipo": "Ele",
+       "numero": "2",
+       "archivo": "d435i-no-estereo/d435i_test_salon_ele_2.json"
+      },
+      {
+       "id": "d435i_test_salon_ele_3",
+       "tipo": "Ele",
+       "numero": "3",
+       "archivo": "d435i-no-estereo/d435i_test_salon_ele_3.json"
+      },
+      {
+       "id": "d435i_test_salon_ele_4",
+       "tipo": "Ele",
+       "numero": "4",
+       "archivo": "d435i-no-estereo/d435i_test_salon_ele_4.json"
+      }
+     ]
+    },
+    {
+     "id": "corredor",
+     "nombre": "Corredor",
+     "recorridos": [
+      {
+       "id": "d435i_test_corredor_1",
+       "tipo": "Ida y vuelta",
+       "numero": "1",
+       "archivo": "d435i-no-estereo/d435i_test_corredor_1.json"
+      },
+      {
+       "id": "d435i_test_corredor_2",
+       "tipo": "Ida y vuelta",
+       "numero": "2",
+       "archivo": "d435i-no-estereo/d435i_test_corredor_2.json"
+      },
+      {
+       "id": "d435i_test_corredor_3",
+       "tipo": "Ida y vuelta",
+       "numero": "3",
+       "archivo": "d435i-no-estereo/d435i_test_corredor_3.json"
+      },
+      {
+       "id": "d435i_test_corredor_4",
+       "tipo": "Ida y vuelta",
+       "numero": "4",
+       "archivo": "d435i-no-estereo/d435i_test_corredor_4.json"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d435i-estereo",
+   "nombre": "D435i estéreo",
+   "configuraciones": [
+    {
+     "id": "okvis2x_estereo_imu",
+     "nombre": "OKVIS2-X estéreo + IMU"
+    },
+    {
+     "id": "okvis2x_estereo_imu_cierre_lazo",
+     "nombre": "OKVIS2-X estéreo + IMU con cierre de lazo"
+    },
+    {
+     "id": "openvio_estereo_imu",
+     "nombre": "OpenVIO estéreo + IMU"
+    },
+    {
+     "id": "openvins_estereo_imu",
+     "nombre": "OpenVINS estéreo + IMU"
+    },
+    {
+     "id": "rtabmap_estereo",
+     "nombre": "RTAB-Map estéreo"
+    },
+    {
+     "id": "rtabmap_estereo_imu",
+     "nombre": "RTAB-Map estéreo + IMU"
+    }
+   ],
+   "entornos": [
+    {
+     "id": "laboratorio",
+     "nombre": "Laboratorio",
+     "recorridos": [
+      {
+       "id": "d435i_test_laboratorio_linea_1",
+       "tipo": "Lineal",
+       "numero": "1",
+       "archivo": "d435i-estereo/d435i_test_laboratorio_linea_1.json"
+      },
+      {
+       "id": "d435i_test_laboratorio_linea_2",
+       "tipo": "Lineal",
+       "numero": "2",
+       "archivo": "d435i-estereo/d435i_test_laboratorio_linea_2.json"
+      },
+      {
+       "id": "d435i_test_laboratorio_linea_3",
+       "tipo": "Lineal",
+       "numero": "3",
+       "archivo": "d435i-estereo/d435i_test_laboratorio_linea_3.json"
+      },
+      {
+       "id": "d435i_test_laboratorio_linea_4",
+       "tipo": "Lineal",
+       "numero": "4",
+       "archivo": "d435i-estereo/d435i_test_laboratorio_linea_4.json"
+      },
+      {
+       "id": "d435i_test_laboratorio_cuadrado_1",
+       "tipo": "Cuadrado",
+       "numero": "1",
+       "archivo": "d435i-estereo/d435i_test_laboratorio_cuadrado_1.json"
+      },
+      {
+       "id": "d435i_test_laboratorio_cuadrado_2",
+       "tipo": "Cuadrado",
+       "numero": "2",
+       "archivo": "d435i-estereo/d435i_test_laboratorio_cuadrado_2.json"
+      },
+      {
+       "id": "d435i_test_laboratorio_cuadrado_3",
+       "tipo": "Cuadrado",
+       "numero": "3",
+       "archivo": "d435i-estereo/d435i_test_laboratorio_cuadrado_3.json"
+      },
+      {
+       "id": "d435i_test_laboratorio_cuadrado_4",
+       "tipo": "Cuadrado",
+       "numero": "4",
+       "archivo": "d435i-estereo/d435i_test_laboratorio_cuadrado_4.json"
+      },
+      {
+       "id": "d435i_test_laboratorio_cuadrado_ultimo",
+       "tipo": "Cuadrado",
+       "numero": "5",
+       "archivo": "d435i-estereo/d435i_test_laboratorio_cuadrado_ultimo.json"
+      },
+      {
+       "id": "d435i_test_laboratorio_cuadrado_doble_1",
+       "tipo": "Cuadrado doble",
+       "numero": "1",
+       "archivo": "d435i-estereo/d435i_test_laboratorio_cuadrado_doble_1.json"
+      },
+      {
+       "id": "d435i_test_laboratorio_cuadrado_doble_2",
+       "tipo": "Cuadrado doble",
+       "numero": "2",
+       "archivo": "d435i-estereo/d435i_test_laboratorio_cuadrado_doble_2.json"
+      },
+      {
+       "id": "d435i_test_laboratorio_cuadrado_doble_3",
+       "tipo": "Cuadrado doble",
+       "numero": "3",
+       "archivo": "d435i-estereo/d435i_test_laboratorio_cuadrado_doble_3.json"
+      },
+      {
+       "id": "d435i_test_laboratorio_cuadrado_doble_4",
+       "tipo": "Cuadrado doble",
+       "numero": "4",
+       "archivo": "d435i-estereo/d435i_test_laboratorio_cuadrado_doble_4.json"
+      }
+     ]
+    },
+    {
+     "id": "corredor",
+     "nombre": "Corredor",
+     "recorridos": [
+      {
+       "id": "d435i_test_corredor_1",
+       "tipo": "Ida y vuelta",
+       "numero": "1",
+       "archivo": "d435i-estereo/d435i_test_corredor_1.json"
+      },
+      {
+       "id": "d435i_test_corredor_2",
+       "tipo": "Ida y vuelta",
+       "numero": "2",
+       "archivo": "d435i-estereo/d435i_test_corredor_2.json"
+      },
+      {
+       "id": "d435i_test_corredor_libre",
+       "tipo": "Ida y vuelta",
+       "numero": "libre",
+       "archivo": "d435i-estereo/d435i_test_corredor_libre.json"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
